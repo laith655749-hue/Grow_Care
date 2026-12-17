@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Care</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf8f4;color:#443b32;font-family:Arial,sans-serif}
+header{background:white;padding:22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#8e7761}
+button{cursor:pointer}
+.cart,.buy{border:0;border-radius:25px;padding:12px 18px}
+.cart{background:#eee5da;color:#443b32}
+.hero{margin:18px;padding:40px 20px;background:#eee5da;border-radius:18px;text-align:center}
+.hero h1{font-size:30px}
+.hero p{line-height:1.8;color:#75695e}
+.hero button{background:#8e7761;color:white;border:0;border-radius:25px;padding:14px 25px}
+h2{margin:28px 18px 15px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 15px}
+.product{background:white;border-radius:15px;padding:12px}
+.photo{height:140px;border-radius:11px;background:#eee5da;display:flex;align-items:center;justify-content:center;font-size:48px}
+.product h3{font-size:15px}
+.price{color:#96795e;font-weight:bold;margin:12px 0}
+.buy{width:100%;background:#8e7761;color:white}
+#cartPanel{display:none;background:white;margin:15px;padding:18px;border-radius:15px}
+#cartPanel button{background:#8e7761;color:white;border:0;padding:12px;border-radius:20px}
+footer{text-align:center;padding:30px;color:#8e7761}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">GLOW CARE</div>
+<button class="cart" onclick="showCart()">🛍️ السلة <span id="count">0</span></button>
+</header>
+<section class="hero">
+<p>YOUR BEAUTY, OUR CARE</p>
+<h1>جمالك يستحق العناية</h1>
+<p>اكتشفي عالم الجمال والعناية مع Glow Care</p>
+<button onclick="document.getElementById('products').scrollIntoView()">تسوقي الآن</button>
+</section>
+<div id="cartPanel">
+<h3>سلة مشترياتك</h3>
+<div id="items">السلة فارغة</div>
+<h3 id="total">المجموع: $0</h3>
+<button onclick="checkout()">إتمام الطلب</button>
+</div>
+<h2 id="products">منتجاتنا المميزة ✨</h2>
+<div class="products" id="list"></div>
+<footer>GLOW CARE © 2026<br>جمالك يبدأ من هنا 🤍</footer>
+<script>
+const products=[
+{id:1,name:"سيروم العناية بالبشرة",price:8,emoji:"🧴"},
+{id:2,name:"كريم الترطيب",price:6,emoji:"🫙"},
+{id:3,name:"مجموعة العناية",price:15,emoji:"🎁"},
+{id:4,name:"غسول الوجه",price:7,emoji:"🧼"}
+];
+let cart=[];
+const list=document.getElementById("list");
+products.forEach(p=>{
+list.innerHTML+=`<div class="product">
+<div class="photo">${p.emoji}</div>
+<h3>${p.name}</h3>
+<div class="price">$${p.price}</div>
+<button class="buy" onclick="add(${p.id})">أضيفي للسلة</button>
+</div>`;
+});
+function add(id){
+cart.push(products.find(p=>p.id===id));
+document.getElementById("count").textContent=cart.length;
+}
+function showCart(){
+let panel=document.getElementById("cartPanel");
+panel.style.display=panel.style.display==="block"?"none":"block";
+document.getElementById("items").innerHTML=cart.length?cart.map(p=>p.name+" - $"+p.price).join("<br>"):"السلة فارغة";
+document.getElementById("total").textContent="المجموع: $"+cart.reduce((s,p)=>s+p.price,0);
+}
+function checkout(){
+if(!cart.length){alert("السلة فارغة");return;}
+alert("سيتم ربط واتساب في الخطوة القادمة");
+}
+</script>
+</body>
+</html>
