@@ -4,11 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Glow Care</title>
+<title>Glow Care | متجر العناية والجمال</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#faf8f4;color:#443b32;font-family:Arial,sans-serif}
-header{background:white;padding:22px;display:flex;justify-content:space-between;align-items:center}
+header{background:white;padding:20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 .logo{font-size:25px;font-weight:bold;color:#8e7761}
 button{cursor:pointer}
 .cart,.buy{border:0;border-radius:25px;padding:12px 18px}
@@ -19,67 +22,228 @@ button{cursor:pointer}
 .hero button{background:#8e7761;color:white;border:0;border-radius:25px;padding:14px 25px}
 h2{margin:28px 18px 15px}
 .products{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 15px}
-.product{background:white;border-radius:15px;padding:12px}
-.photo{height:140px;border-radius:11px;background:#eee5da;display:flex;align-items:center;justify-content:center;font-size:48px}
-.product h3{font-size:15px}
+.product{background:white;border-radius:15px;padding:12px;min-width:0}
+.photo{height:150px;border-radius:11px;background:#eee5da;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:48px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.product h3{font-size:15px;line-height:1.6}
+.description{font-size:12px;color:#8b8177;line-height:1.6}
 .price{color:#96795e;font-weight:bold;margin:12px 0}
+.category{font-size:12px;color:#8e7761}
 .buy{width:100%;background:#8e7761;color:white}
+.buy:disabled{background:#aaa;cursor:not-allowed}
 #cartPanel{display:none;background:white;margin:15px;padding:18px;border-radius:15px}
 #cartPanel button{background:#8e7761;color:white;border:0;padding:12px;border-radius:20px}
+#items{line-height:2}
 footer{text-align:center;padding:30px;color:#8e7761}
+.message{text-align:center;padding:30px;color:#8e7761;grid-column:1/-1}
+.remove{margin-right:8px;background:#eee5da!important;color:#443b32!important}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">GLOW CARE</div>
 <button class="cart" onclick="showCart()">🛍️ السلة <span id="count">0</span></button>
 </header>
+
 <section class="hero">
 <p>YOUR BEAUTY, OUR CARE</p>
 <h1>جمالك يستحق العناية</h1>
 <p>اكتشفي عالم الجمال والعناية مع Glow Care</p>
 <button onclick="document.getElementById('products').scrollIntoView()">تسوقي الآن</button>
 </section>
+
 <div id="cartPanel">
 <h3>سلة مشترياتك</h3>
 <div id="items">السلة فارغة</div>
 <h3 id="total">المجموع: $0</h3>
 <button onclick="checkout()">إتمام الطلب</button>
+<button class="remove" onclick="clearCart()">إفراغ السلة</button>
 </div>
+
 <h2 id="products">منتجاتنا المميزة ✨</h2>
-<div class="products" id="list"></div>
-<footer>GLOW CARE © 2026<br>جمالك يبدأ من هنا 🤍</footer>
+
+<div class="products" id="list">
+<div class="message">جاري تحميل المنتجات...</div>
+</div>
+
+<footer>
+GLOW CARE © 2026<br>
+جمالك يبدأ من هنا 🤍
+</footer>
+
 <script>
-const products=[
-{id:1,name:"سيروم العناية بالبشرة",price:8,emoji:"🧴"},
-{id:2,name:"كريم الترطيب",price:6,emoji:"🫙"},
-{id:3,name:"مجموعة العناية",price:15,emoji:"🎁"},
-{id:4,name:"غسول الوجه",price:7,emoji:"🧼"}
-];
-let cart=[];
-const list=document.getElementById("list");
-products.forEach(p=>{
-list.innerHTML+=`<div class="product">
-<div class="photo">${p.emoji}</div>
-<h3>${p.name}</h3>
-<div class="price">$${p.price}</div>
-<button class="buy" onclick="add(${p.id})">أضيفي للسلة</button>
-</div>`;
-});
+const SUPABASE_URL = "https://mhhflkwxjsfenqymjwzg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let products = [];
+let cart = [];
+
+const list = document.getElementById("list");
+
+async function loadProducts(){
+
+  list.innerHTML = '<div class="message">جاري تحميل المنتجات...</div>';
+
+  const {data,error} = await db
+    .from("products")
+    .select("id,name,description,price,image_url,category,stock,active,created_at")
+    .eq("active",true)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML = '<div class="message">تعذر تحميل المنتجات. يرجى المحاولة لاحقاً.</div>';
+    console.error(error);
+    return;
+  }
+
+  products = data || [];
+  list.innerHTML = "";
+
+  if(!products.length){
+    list.innerHTML = '<div class="message">لا توجد منتجات متاحة حالياً 🤍</div>';
+    return;
+  }
+
+  products.forEach(p=>{
+
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const photo = document.createElement("div");
+    photo.className = "photo";
+
+    if(p.image_url && /^https?:\/\//i.test(p.image_url)){
+      const img = document.createElement("img");
+      img.src = p.image_url;
+      img.alt = p.name || "Glow Care";
+      img.onerror = ()=>{photo.textContent="🧴";};
+      photo.appendChild(img);
+    }else{
+      photo.textContent = "🧴";
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = p.name;
+
+    const description = document.createElement("p");
+    description.className = "description";
+    description.textContent = p.description || "";
+
+    const category = document.createElement("div");
+    category.className = "category";
+    category.textContent = p.category || "";
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "$" + p.price;
+
+    const button = document.createElement("button");
+    button.className = "buy";
+
+    if(p.stock <= 0){
+      button.textContent = "غير متوفر حالياً";
+      button.disabled = true;
+    }else{
+      button.textContent = "أضيفي للسلة";
+      button.onclick = ()=>add(p.id);
+    }
+
+    card.append(photo,category,name,description,price,button);
+    list.appendChild(card);
+  });
+}
+
 function add(id){
-cart.push(products.find(p=>p.id===id));
-document.getElementById("count").textContent=cart.length;
+
+  const product = products.find(p=>p.id===id);
+
+  if(!product || product.stock <= 0)return;
+
+  const quantity = cart.filter(p=>p.id===id).length;
+
+  if(quantity >= product.stock){
+    alert("الكمية المتوفرة من هذا المنتج غير كافية");
+    return;
+  }
+
+  cart.push(product);
+
+  document.getElementById("count").textContent = cart.length;
+
+  showCartContents();
 }
+
+function showCartContents(){
+
+  const items = document.getElementById("items");
+
+  if(!cart.length){
+    items.textContent = "السلة فارغة";
+  }else{
+
+    items.innerHTML = "";
+
+    cart.forEach((p,index)=>{
+
+      const row = document.createElement("div");
+      row.textContent = p.name + " - $" + p.price + " ";
+
+      const remove = document.createElement("button");
+      remove.className = "remove";
+      remove.textContent = "حذف";
+      remove.onclick = ()=>{
+        cart.splice(index,1);
+        document.getElementById("count").textContent = cart.length;
+        showCartContents();
+      };
+
+      row.appendChild(remove);
+      items.appendChild(row);
+    });
+  }
+
+  const total = cart.reduce((s,p)=>s+Number(p.price),0);
+
+  document.getElementById("total").textContent =
+    "المجموع: $" + total.toFixed(2);
+}
+
 function showCart(){
-let panel=document.getElementById("cartPanel");
-panel.style.display=panel.style.display==="block"?"none":"block";
-document.getElementById("items").innerHTML=cart.length?cart.map(p=>p.name+" - $"+p.price).join("<br>"):"السلة فارغة";
-document.getElementById("total").textContent="المجموع: $"+cart.reduce((s,p)=>s+p.price,0);
+
+  const panel = document.getElementById("cartPanel");
+
+  panel.style.display =
+    panel.style.display==="block" ? "none" : "block";
+
+  showCartContents();
 }
+
+function clearCart(){
+  cart = [];
+  document.getElementById("count").textContent = 0;
+  showCartContents();
+}
+
 function checkout(){
-if(!cart.length){alert("السلة فارغة");return;}
-alert("سيتم ربط واتساب في الخطوة القادمة");
+
+  if(!cart.length){
+    alert("السلة فارغة");
+    return;
+  }
+
+  alert("سيتم ربط واتساب واستقبال الطلبات في المرحلة القادمة ❤️");
 }
+
+loadProducts();
 </script>
+
 </body>
 </html>
