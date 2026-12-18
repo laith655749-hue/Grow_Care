@@ -9,310 +9,103 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#faf8f4;
-  --white:#fff;
-  --beige:#eee6dc;
-  --brown:#8e7761;
-  --dark:#443b32;
-  --muted:#968a7e;
+  --bg:#faf8f4;--white:#fff;--beige:#eee6dc;
+  --brown:#8e7761;--dark:#443b32;--muted:#968a7e;
   --border:#eee9e2;
 }
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--dark);
-  font-family:Arial,sans-serif;
-}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 a{text-decoration:none;color:inherit}
 header{
-  position:sticky;
-  top:0;
-  z-index:20;
-  background:rgba(255,255,255,.96);
-  backdrop-filter:blur(12px);
-  padding:17px 5%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(12px);padding:17px 5%;display:flex;
+  justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)
 }
-.logo{
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:1px;
-  color:var(--brown);
-}
-.header-actions{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.cart{
-  background:var(--beige);
-  color:var(--dark);
-  border:0;
-  padding:12px 18px;
-  border-radius:30px;
-}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px;color:var(--brown)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.cart{background:var(--beige);color:var(--dark);border:0;padding:12px 18px;border-radius:30px}
 .hero{
-  margin:25px auto;
-  width:92%;
-  min-height:340px;
-  background:linear-gradient(120deg,#eee5da,#f8f3ec);
-  border-radius:26px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:40px 20px;
-  position:relative;
-  overflow:hidden;
+  margin:25px auto;width:92%;min-height:340px;
+  background:linear-gradient(120deg,#eee5da,#f8f3ec);border-radius:26px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:40px 20px;position:relative;overflow:hidden
 }
-.hero:before,.hero:after{
-  content:"";
-  position:absolute;
-  border-radius:50%;
-  background:rgba(255,255,255,.28);
-}
-.hero:before{
-  width:230px;height:230px;
-  top:-100px;right:-70px;
-}
-.hero:after{
-  width:180px;height:180px;
-  bottom:-100px;left:-50px;
-}
-.hero-content{
-  position:relative;
-  z-index:1;
-  max-width:600px;
-}
-.eyebrow{
-  letter-spacing:3px;
-  font-size:13px;
-  color:var(--brown);
-}
-.hero h1{
-  font-size:clamp(30px,6vw,48px);
-  margin:25px 0 15px;
-  line-height:1.5;
-}
-.hero p{
-  color:#75695e;
-  line-height:2;
-  font-size:16px;
-}
-.main-btn{
-  display:inline-block;
-  background:var(--brown);
-  color:white;
-  border:0;
-  padding:15px 35px;
-  border-radius:30px;
-  margin-top:15px;
-  transition:.2s;
-}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.28)}
+.hero:before{width:230px;height:230px;top:-100px;right:-70px}
+.hero:after{width:180px;height:180px;bottom:-100px;left:-50px}
+.hero-content{position:relative;z-index:1;max-width:600px}
+.eyebrow{letter-spacing:3px;font-size:13px;color:var(--brown)}
+.hero h1{font-size:clamp(30px,6vw,48px);margin:25px 0 15px;line-height:1.5}
+.hero p{color:#75695e;line-height:2;font-size:16px}
+.main-btn{display:inline-block;background:var(--brown);color:white;border:0;padding:15px 35px;border-radius:30px;margin-top:15px}
 .main-btn:hover{background:var(--dark)}
-.features{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:30px;
-  padding:15px;
-  color:var(--muted);
-  font-size:13px;
-}
-.section{
-  padding:30px 5%;
-}
-.section-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:22px;
-}
-.section-heading h2{
-  font-size:25px;
-  margin:0;
-}
-.section-heading span{
-  color:var(--brown);
-  font-size:13px;
-}
+.features{display:flex;justify-content:center;flex-wrap:wrap;gap:30px;padding:15px;color:var(--muted);font-size:13px}
+.section{padding:30px 5%}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.section-heading h2{font-size:25px;margin:0}
+.section-heading span{color:var(--brown);font-size:13px}
 .search{
-  width:100%;
-  max-width:450px;
-  margin:0 auto 20px;
-  display:block;
-  padding:15px 20px;
-  border:1px solid var(--border);
-  border-radius:30px;
-  background:white;
-  outline:none;
+  width:100%;max-width:450px;margin:0 auto 20px;display:block;
+  padding:15px 20px;border:1px solid var(--border);border-radius:30px;
+  background:white;outline:none
 }
 .search:focus{border-color:var(--brown)}
-.categories{
-  display:flex;
-  gap:9px;
-  overflow-x:auto;
-  padding:5px 0 20px;
-  scrollbar-width:none;
-}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:5px 0 20px;scrollbar-width:none}
 .categories::-webkit-scrollbar{display:none}
-.category-btn{
-  white-space:nowrap;
-  border:1px solid var(--border);
-  background:white;
-  color:var(--dark);
-  padding:10px 19px;
-  border-radius:25px;
-  font-size:13px;
-}
-.category-btn.active{
-  background:var(--brown);
-  color:white;
-  border-color:var(--brown);
-}
-.products{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:20px;
-}
-.product{
-  background:white;
-  border:1px solid #f0ece6;
-  border-radius:19px;
-  padding:12px;
-  min-width:0;
-  transition:transform .2s,box-shadow .2s;
-}
-.product:hover{
-  transform:translateY(-4px);
-  box-shadow:0 10px 25px rgba(70,50,30,.07);
-}
-.photo{
-  height:220px;
-  border-radius:14px;
-  background:#f4efe8;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  overflow:hidden;
-}
-.photo img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  padding:12px;
-}
+.category-btn{white-space:nowrap;border:1px solid var(--border);background:white;color:var(--dark);padding:10px 19px;border-radius:25px;font-size:13px}
+.category-btn.active{background:var(--brown);color:white;border-color:var(--brown)}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.product{background:white;border:1px solid #f0ece6;border-radius:19px;padding:12px;min-width:0;transition:transform .2s,box-shadow .2s}
+.product:hover{transform:translateY(-4px);box-shadow:0 10px 25px rgba(70,50,30,.07)}
+.photo{height:220px;border-radius:14px;background:#f4efe8;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain;padding:12px}
 .product-info{padding:12px 5px 5px}
-.category-label{
-  color:var(--brown);
-  font-size:12px;
-  margin-bottom:8px;
-}
-.product h3{
-  font-size:16px;
-  line-height:1.6;
-  margin:5px 0;
-}
-.description{
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.7;
-  min-height:35px;
-}
-.price{
-  color:var(--brown);
-  font-size:19px;
-  font-weight:bold;
-  margin:13px 0;
-}
-.buy{
-  width:100%;
-  padding:12px;
-  background:var(--brown);
-  color:white;
-  border:0;
-  border-radius:25px;
-  font-size:13px;
-}
-.buy:disabled{
-  background:#c9c3bc;
-  cursor:not-allowed;
-}
-.message{
-  grid-column:1/-1;
-  text-align:center;
-  padding:45px 10px;
-  color:var(--muted);
-}
-#cartPanel{
-  display:none;
-  background:white;
-  margin:15px 5%;
-  padding:20px;
-  border-radius:20px;
-  border:1px solid var(--border);
-}
-.cart-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:12px 0;
-  border-bottom:1px solid var(--border);
-}
+.category-label{color:var(--brown);font-size:12px;margin-bottom:8px}
+.product h3{font-size:16px;line-height:1.6;margin:5px 0}
+.description{font-size:12px;color:var(--muted);line-height:1.7;min-height:35px}
+.price{color:var(--brown);font-size:19px;font-weight:bold;margin:13px 0}
+.buy{width:100%;padding:12px;background:var(--brown);color:white;border:0;border-radius:25px;font-size:13px}
+.buy:disabled{background:#c9c3bc;cursor:not-allowed}
+.message{grid-column:1/-1;text-align:center;padding:45px 10px;color:var(--muted)}
+#cartPanel{display:none;background:white;margin:15px 5%;padding:20px;border-radius:20px;border:1px solid var(--border)}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
 .cart-name{font-size:13px;line-height:1.6}
-.quantity{
-  display:flex;
-  align-items:center;
-  gap:9px;
+.quantity{display:flex;align-items:center;gap:9px}
+.quantity button{border:0;background:var(--beige);border-radius:50%;width:27px;height:27px;color:var(--dark)}
+.cart-total{font-size:20px;font-weight:bold;margin:20px 0}
+.cart-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.cart-buttons button{border:0;padding:12px 20px;border-radius:25px;background:var(--brown);color:white}
+.cart-buttons .remove{background:var(--beige);color:var(--dark)}
+footer{background:#eee6dc;margin-top:50px;padding:40px 20px;text-align:center;color:var(--brown);line-height:2}
+.footer-logo{font-size:23px;font-weight:bold;letter-spacing:2px}
+/* نافذة إتمام الطلب */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(35,29,24,.55);
+  z-index:100;align-items:center;justify-content:center;padding:15px;
 }
-.quantity button{
-  border:0;
-  background:var(--beige);
-  border-radius:50%;
-  width:27px;
-  height:27px;
-  color:var(--dark);
+.modal-overlay.open{display:flex}
+.checkout-modal{
+  background:white;width:100%;max-width:450px;max-height:90vh;
+  overflow-y:auto;border-radius:22px;padding:24px;
 }
-.cart-total{
-  font-size:20px;
-  font-weight:bold;
-  margin:20px 0;
+.modal-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-heading h2{margin:0;font-size:21px}
+.close-modal{border:0;background:var(--beige);border-radius:50%;width:34px;height:34px;font-size:20px}
+.form-label{display:block;margin:13px 0 7px;font-size:14px}
+.form-input{
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:12px;background:#fff;outline:none;
 }
-.cart-buttons{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
+.form-input:focus{border-color:var(--brown)}
+textarea.form-input{resize:vertical;min-height:75px}
+.order-summary{background:var(--bg);padding:14px;border-radius:13px;margin:16px 0;line-height:1.9;font-size:14px}
+.submit-order{
+  width:100%;border:0;border-radius:25px;padding:15px;
+  background:var(--brown);color:white;font-weight:bold;margin-top:10px;
 }
-.cart-buttons button{
-  border:0;
-  padding:12px 20px;
-  border-radius:25px;
-  background:var(--brown);
-  color:white;
-}
-.cart-buttons .remove{
-  background:var(--beige);
-  color:var(--dark);
-}
-footer{
-  background:#eee6dc;
-  margin-top:50px;
-  padding:40px 20px;
-  text-align:center;
-  color:var(--brown);
-  line-height:2;
-}
-.footer-logo{
-  font-size:23px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
+.submit-order:disabled{opacity:.6;cursor:wait}
+.form-hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
 @media(max-width:850px){
   .products{grid-template-columns:repeat(3,minmax(0,1fr))}
   .photo{height:190px}
@@ -338,22 +131,15 @@ footer{
 <header>
   <div class="logo">GLOW CARE</div>
   <div class="header-actions">
-    <button class="cart" onclick="showCart()">
-      🛍️ السلة <span id="count">0</span>
-    </button>
+    <button class="cart" onclick="showCart()">🛍️ السلة <span id="count">0</span></button>
   </div>
 </header>
 <section class="hero">
   <div class="hero-content">
     <div class="eyebrow">YOUR BEAUTY, OUR CARE</div>
     <h1>جمالك يستحق العناية</h1>
-    <p>
-      اكتشفي عالم الجمال والعناية
-      واختاري منتجاتك المفضلة مع Glow Care
-    </p>
-    <button class="main-btn" onclick="scrollProducts()">
-      تسوقي الآن
-    </button>
+    <p>اكتشفي عالم الجمال والعناية واختاري منتجاتك المفضلة مع Glow Care</p>
+    <button class="main-btn" onclick="scrollProducts()">تسوقي الآن</button>
   </div>
 </section>
 <div class="features">
@@ -375,13 +161,8 @@ footer{
     <h2>اكتشفي منتجاتنا ✨</h2>
     <span id="productCount"></span>
   </div>
-  <input
-    class="search"
-    id="search"
-    type="search"
-    placeholder="ابحثي عن منتجك المفضل..."
-    oninput="renderProducts()"
-  >
+  <input class="search" id="search" type="search"
+    placeholder="ابحثي عن منتجك المفضل..." oninput="renderProducts()">
   <div class="categories" id="categories"></div>
   <div class="products" id="list">
     <div class="message">جاري تحميل المنتجات...</div>
@@ -393,15 +174,42 @@ footer{
   <p>جمالك يبدأ من هنا 🤍</p>
   <small>© 2026 GLOW CARE. جميع الحقوق محفوظة.</small>
 </footer>
+<!-- نافذة بيانات الزبون -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="checkout-modal">
+    <div class="modal-heading">
+      <h2>إتمام طلبك 🤍</h2>
+      <button class="close-modal" onclick="closeCheckout()">×</button>
+    </div>
+    <form id="checkoutForm">
+      <label class="form-label" for="customerName">الاسم الكامل</label>
+      <input class="form-input" id="customerName" type="text"
+        placeholder="اكتب اسمك" required maxlength="100">
+      <label class="form-label" for="customerPhone">رقم الهاتف</label>
+      <input class="form-input" id="customerPhone" type="tel"
+        placeholder="09xxxxxxxx" required maxlength="20">
+      <label class="form-label" for="customerAddress">عنوان التوصيل</label>
+      <textarea class="form-input" id="customerAddress"
+        placeholder="المحافظة والمنطقة والشارع وأقرب علامة مميزة"
+        required maxlength="500"></textarea>
+      <label class="form-label" for="customerNotes">ملاحظات إضافية (اختياري)</label>
+      <textarea class="form-input" id="customerNotes"
+        placeholder="أي تفاصيل إضافية..." maxlength="500"></textarea>
+      <div class="order-summary" id="checkoutSummary"></div>
+      <button class="submit-order" id="submitOrder" type="submit">
+        تأكيد الطلب وإرساله عبر واتساب
+      </button>
+      <div class="form-hint">
+        سيتم حفظ طلبك أولاً، ثم فتح واتساب لإرسال تفاصيله إلى Glow Care.
+      </div>
+    </form>
+  </div>
+</div>
 <script>
-const SUPABASE_URL =
-"https://mhhflkwxjsfenqymjwzg.supabase.co";
-const SUPABASE_KEY =
-"sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const SUPABASE_URL = "https://mhhflkwxjsfenqymjwzg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
+const WHATSAPP_NUMBER = "963981655749";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let products = [];
 let cart = [];
 let selectedCategory = "all";
@@ -417,8 +225,7 @@ function categoryName(value){
   return categoryNames[value] || value || "منتجات متنوعة";
 }
 async function loadProducts(){
-  list.innerHTML =
-  '<div class="message">جاري تحميل المنتجات...</div>';
+  list.innerHTML = '<div class="message">جاري تحميل المنتجات...</div>';
   const {data,error} = await db
     .from("products")
     .select("id,name,description,price,image_url,category,stock,active,created_at")
@@ -426,8 +233,7 @@ async function loadProducts(){
     .order("created_at",{ascending:false});
   if(error){
     console.error(error);
-    list.innerHTML =
-    '<div class="message">تعذر تحميل المنتجات. يرجى المحاولة لاحقاً.</div>';
+    list.innerHTML = '<div class="message">تعذر تحميل المنتجات. يرجى المحاولة لاحقاً.</div>';
     return;
   }
   products = data || [];
@@ -443,11 +249,8 @@ function renderCategories(){
   ];
   categories.forEach(cat=>{
     const button = document.createElement("button");
-    button.className =
-    "category-btn" +
-    (selectedCategory===cat ? " active" : "");
-    button.textContent =
-    cat==="all" ? "جميع المنتجات" : categoryName(cat);
+    button.className = "category-btn" + (selectedCategory===cat ? " active" : "");
+    button.textContent = cat==="all" ? "جميع المنتجات" : categoryName(cat);
     button.onclick = ()=>{
       selectedCategory = cat;
       renderCategories();
@@ -457,22 +260,17 @@ function renderCategories(){
   });
 }
 function renderProducts(){
-  const search =
-  document.getElementById("search").value.trim().toLowerCase();
+  const search = document.getElementById("search").value.trim().toLowerCase();
   const filtered = products.filter(p=>{
-    const matchesCategory =
-    selectedCategory==="all" || p.category===selectedCategory;
-    const matchesSearch =
-    [p.name,p.description,p.category]
-    .some(value=>(value || "").toLowerCase().includes(search));
+    const matchesCategory = selectedCategory==="all" || p.category===selectedCategory;
+    const matchesSearch = [p.name,p.description,p.category]
+      .some(value=>(value || "").toLowerCase().includes(search));
     return matchesCategory && matchesSearch;
   });
-  document.getElementById("productCount").textContent =
-  filtered.length + " منتج";
+  document.getElementById("productCount").textContent = filtered.length + " منتج";
   list.innerHTML = "";
   if(!filtered.length){
-    list.innerHTML =
-    '<div class="message">لا توجد منتجات مطابقة لبحثك 🤍</div>';
+    list.innerHTML = '<div class="message">لا توجد منتجات مطابقة لبحثك 🤍</div>';
     return;
   }
   filtered.forEach(p=>{
@@ -540,6 +338,12 @@ function updateCart(){
   document.getElementById("count").textContent = count;
   showCartContents();
 }
+function getCartTotal(){
+  return cart.reduce((sum,item)=>{
+    const product = products.find(p=>p.id===item.id);
+    return sum + (product ? Number(product.price)*item.qty : 0);
+  },0);
+}
 function showCartContents(){
   const items = document.getElementById("items");
   items.innerHTML = "";
@@ -553,8 +357,7 @@ function showCartContents(){
     row.className = "cart-row";
     const name = document.createElement("div");
     name.className = "cart-name";
-    name.textContent =
-    product.name + " - $" + Number(product.price).toFixed(2);
+    name.textContent = product.name + " - $" + Number(product.price).toFixed(2);
     const controls = document.createElement("div");
     controls.className = "quantity";
     const minus = document.createElement("button");
@@ -569,12 +372,8 @@ function showCartContents(){
     row.append(name,controls);
     items.appendChild(row);
   });
-  const total = cart.reduce((sum,item)=>{
-    const product = products.find(p=>p.id===item.id);
-    return sum + (product ? Number(product.price)*item.qty : 0);
-  },0);
   document.getElementById("total").textContent =
-  "المجموع: $" + total.toFixed(2);
+    "المجموع: $" + getCartTotal().toFixed(2);
 }
 function changeQuantity(id,change){
   const item = cart.find(p=>p.id===id);
@@ -592,8 +391,7 @@ function changeQuantity(id,change){
 }
 function showCart(){
   const panel = document.getElementById("cartPanel");
-  panel.style.display =
-  panel.style.display==="block" ? "none" : "block";
+  panel.style.display = panel.style.display==="block" ? "none" : "block";
   showCartContents();
   if(panel.style.display==="block"){
     panel.scrollIntoView({behavior:"smooth",block:"center"});
@@ -604,17 +402,126 @@ function clearCart(){
   updateCart();
 }
 function scrollProducts(){
-  document.getElementById("shop").scrollIntoView({
-    behavior:"smooth"
-  });
+  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
 }
+/* بدء إتمام الطلب */
 function checkout(){
   if(!cart.length){
     alert("السلة فارغة");
     return;
   }
-  alert("سيتم تفعيل استقبال الطلبات عبر واتساب في المرحلة القادمة ❤️");
+  showCheckoutSummary();
+  document.getElementById("checkoutModal").classList.add("open");
 }
+function closeCheckout(){
+  document.getElementById("checkoutModal").classList.remove("open");
+}
+function showCheckoutSummary(){
+  const summary = document.getElementById("checkoutSummary");
+  const lines = cart.map(item=>{
+    const p = products.find(x=>x.id===item.id);
+    if(!p)return "";
+    return `${p.name} × ${item.qty} = $${(Number(p.price)*item.qty).toFixed(2)}`;
+  }).filter(Boolean);
+  summary.innerHTML = "";
+  const title = document.createElement("strong");
+  title.textContent = "ملخص طلبك";
+  summary.appendChild(title);
+  lines.forEach(line=>{
+    const div = document.createElement("div");
+    div.textContent = line;
+    summary.appendChild(div);
+  });
+  const total = document.createElement("strong");
+  total.textContent = "المجموع: $" + getCartTotal().toFixed(2);
+  summary.appendChild(total);
+}
+/* حفظ الطلب في Supabase ثم فتح واتساب */
+document.getElementById("checkoutForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!cart.length){
+    alert("السلة فارغة");
+    closeCheckout();
+    return;
+  }
+  const customerName = document.getElementById("customerName").value.trim();
+  const customerPhone = document.getElementById("customerPhone").value.trim();
+  const customerAddress = document.getElementById("customerAddress").value.trim();
+  const customerNotes = document.getElementById("customerNotes").value.trim();
+  if(!customerName || !customerPhone || !customerAddress){
+    alert("يرجى تعبئة الاسم ورقم الهاتف والعنوان");
+    return;
+  }
+  /* التأكد من أن المنتجات ما زالت موجودة ومتاحة */
+  const orderItems = [];
+  for(const item of cart){
+    const product = products.find(p=>p.id===item.id);
+    if(!product || !product.active || Number(product.stock)<item.qty){
+      alert("عذراً، أحد المنتجات لم تعد كميته متوفرة. حدّث الصفحة وتأكد من السلة.");
+      return;
+    }
+    orderItems.push({
+      product_id: product.id,
+      name: product.name,
+      unit_price: Number(product.price),
+      quantity: item.qty,
+      subtotal: Number(product.price)*item.qty
+    });
+  }
+  const total = getCartTotal();
+  const button = document.getElementById("submitOrder");
+  button.disabled = true;
+  button.textContent = "جاري تسجيل طلبك...";
+  try{
+    const {error} = await db
+      .from("orders")
+      .insert({
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_address: customerAddress,
+        items: orderItems,
+        total: total,
+        status: "new",
+        notes: customerNotes || null
+      });
+    if(error){
+      console.error("Order error:",error);
+      alert("لم يتم تسجيل الطلب. تأكد من الاتصال وحاول مرة أخرى. إذا تكرر الخطأ أرسل لي صورة رسالة الخطأ.");
+      return;
+    }
+    let message = "مرحباً Glow Care 🤍\nأرغب بتأكيد طلبي:\n\n";
+    message += "الاسم: " + customerName + "\n";
+    message += "الهاتف: " + customerPhone + "\n";
+    message += "العنوان: " + customerAddress + "\n\n";
+    message += "المنتجات:\n";
+    orderItems.forEach(item=>{
+      message += "• " + item.name + " × " + item.quantity +
+        " = $" + item.subtotal.toFixed(2) + "\n";
+    });
+    message += "\nالمجموع: $" + total.toFixed(2);
+    if(customerNotes){
+      message += "\nملاحظات: " + customerNotes;
+    }
+    message += "\n\nتم إرسال الطلب من متجر Glow Care.";
+    cart = [];
+    updateCart();
+    closeCheckout();
+    document.getElementById("checkoutForm").reset();
+    alert("تم تسجيل طلبك بنجاح 🤍 سيتم فتح واتساب لإرسال التفاصيل.");
+    const whatsappURL =
+      "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    window.location.href = whatsappURL;
+  }catch(error){
+    console.error(error);
+    alert("حدث خطأ غير متوقع. حاول مرة أخرى.");
+  }finally{
+    button.disabled = false;
+    button.textContent = "تأكيد الطلب وإرساله عبر واتساب";
+  }
+});
+document.getElementById("checkoutModal").addEventListener("click",function(event){
+  if(event.target===this)closeCheckout();
+});
 loadProducts();
 </script>
 </body>
