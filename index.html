@@ -4,891 +4,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f8f3ed">
+<meta name="theme-color" content="#faf7f2">
 <meta name="description" content="Glow Care - منتجات الجمال والعناية بالبشرة والشعر والمكياج.">
 <title>Glow Care | Beauty & Care</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
---bg:#faf7f2;--cream:#f3ece3;--white:#fff;
---pink:#ead6d3;--gold:#a18465;--brown:#57483b;
---text:#40372f;--muted:#8d8175;--border:#eee5da;
---shadow:0 8px 30px #6b514012
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:110px}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-button,input,textarea{font-family:inherit}
-button{cursor:pointer}
-a{text-decoration:none;color:inherit}
-img{max-width:100%}
-.container{width:min(1150px,92%);margin:auto}
-.top-note{background:var(--brown);color:white;text-align:center;padding:9px 12px;font-size:12px}
-header{position:sticky;top:0;z-index:50;background:#fffdf9ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.nav{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.logo{font-size:25px;font-weight:bold;letter-spacing:2px;color:var(--gold)}
-.logo small{display:block;font-size:10px;letter-spacing:4px;text-align:center;color:var(--muted);margin-top:3px}
-.nav-links{display:flex;align-items:center;gap:23px;font-size:14px;color:var(--brown)}
-.nav-links a:hover{color:var(--gold)}
-.nav-actions{display:flex;align-items:center;gap:9px}
-.nav-btn{border:1px solid var(--border);background:white;color:var(--brown);padding:10px 13px;border-radius:25px;font-size:13px}
-.cart-btn{background:var(--brown);color:white;border:0}
-.cart-count{display:inline-flex;align-items:center;justify-content:center;background:var(--pink);color:var(--brown);width:20px;height:20px;border-radius:50%;font-size:11px;margin-right:5px}
-
-.hero{position:relative;overflow:hidden;padding:48px 0 55px;background:linear-gradient(125deg,#f6eee7,#f1e2dc 55%,#f8f4ed)}
-.hero-inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:35px}
-.hero-copy{padding:20px 0}
-.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}
-.hero h1{font-size:clamp(34px,5vw,57px);line-height:1.35;color:var(--brown);margin:15px 0}
-.hero h1 span{color:var(--gold)}
-.hero p{color:#776a5e;font-size:16px;line-height:2;max-width:490px}
-.primary-btn{display:inline-block;background:var(--brown);color:white;border:0;border-radius:30px;padding:14px 27px;font-size:14px;font-weight:bold;margin-top:15px;transition:.2s}
-.primary-btn:hover{background:var(--gold)}
-.hero-image{min-height:340px;border-radius:45% 45% 18px 18px;background:linear-gradient(145deg,#e9d8ce,#f8eee9);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:var(--shadow)}
-.hero-art{width:85%;height:280px;position:relative;display:flex;align-items:center;justify-content:center}
-.hero-circle{position:absolute;width:245px;height:245px;border-radius:50%;background:linear-gradient(145deg,#fffaf3,#e5d1c2);box-shadow:0 15px 40px #765e4820}
-.hero-product{position:relative;z-index:2;width:150px;height:205px;border-radius:16px 16px 25px 25px;background:linear-gradient(90deg,#d9c2ad,#fff8ef 35%,#e8d5c3);box-shadow:12px 18px 30px #59443325;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--brown);border:1px solid #ffffff99}
-.hero-product:before{content:"";position:absolute;top:-20px;width:52px;height:22px;background:#a18465;border-radius:5px 5px 2px 2px}
-.hero-product strong{font-size:16px;letter-spacing:2px}
-.hero-product small{font-size:9px;letter-spacing:2px;margin-top:8px}
-.hero-decoration{position:absolute;z-index:3;font-size:29px;color:#a1846580}
-.hero-decoration.one{top:15px;right:10px}
-.hero-decoration.two{bottom:15px;left:15px}
-
-.section{padding:55px 0}
-.section-head{text-align:center;margin-bottom:30px}
-.section-head .eyebrow{font-size:12px}
-.section-head h2{font-size:28px;color:var(--brown);margin:10px 0}
-.section-head p{color:var(--muted);font-size:14px;line-height:1.8}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.feature{background:white;border:1px solid var(--border);border-radius:15px;padding:20px 14px;text-align:center}
-.feature-icon{font-size:25px;color:var(--gold)}
-.feature h3{font-size:15px;color:var(--brown);margin:10px 0 5px}
-.feature p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
-
-.offer-banner{background:linear-gradient(110deg,#e8d4d0,#f4e9e1);border-radius:22px;padding:32px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.offer-banner h2{font-size:25px;color:var(--brown);margin:0 0 9px}
-.offer-banner p{color:#76675c;font-size:14px;line-height:1.8;margin:0}
-.offer-banner .primary-btn{margin:0;white-space:nowrap}
-
-.search-wrap{max-width:580px;margin:0 auto 20px;position:relative}
-.search-wrap input{width:100%;border:1px solid var(--border);background:white;border-radius:30px;padding:15px 45px 15px 18px;font-size:14px;outline:none}
-.search-wrap input:focus{border-color:var(--gold)}
-.search-icon{position:absolute;right:17px;top:15px;color:var(--gold)}
-.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:15px 0 27px}
-.category-btn{border:1px solid var(--border);background:white;color:var(--brown);padding:9px 16px;border-radius:25px;font-size:13px;transition:.2s}
-.category-btn.active,.category-btn:hover{background:var(--brown);border-color:var(--brown);color:white}
-.products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.product-card{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:.25s;position:relative;min-width:0}
-.product-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.product-image{height:220px;background:#f8f4ef;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.product-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:8px}
-.image-fallback{display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#f3e8df,#faf5ee);color:var(--gold);text-align:center}
-.image-fallback strong{font-size:20px;letter-spacing:2px}
-.image-fallback small{font-size:9px;letter-spacing:2px;margin-top:6px}
-.product-info{padding:14px}
-.product-category{font-size:11px;color:var(--gold);margin-bottom:7px}
-.product-info h3{font-size:15px;color:var(--brown);margin:0 0 8px;line-height:1.6}
-.product-description{font-size:12px;color:var(--muted);line-height:1.7;min-height:40px}
-.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
-.price{color:var(--gold);font-weight:bold;font-size:17px}
-.stock-label{font-size:11px;color:#64846c}
-.stock-label.out{color:#ad5951}
-.add-btn{width:100%;border:0;background:var(--brown);color:white;padding:11px;border-radius:9px;margin-top:12px;font-weight:bold;font-size:13px}
-.add-btn:disabled{background:#c9c1b8;cursor:not-allowed}
-.empty{text-align:center;padding:35px 15px;color:var(--muted);background:white;border-radius:15px;border:1px solid var(--border);grid-column:1/-1;line-height:1.8}
-
-.about{background:#f3ece5}
-.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
-.about-card{background:white;padding:30px;border-radius:20px}
-.about-card h2{color:var(--brown);font-size:27px}
-.about-card p{color:var(--muted);font-size:14px;line-height:2}
-.about-art{min-height:240px;border-radius:20px;background:linear-gradient(135deg,#e8d6d1,#f8eee8);display:flex;justify-content:center;align-items:center;text-align:center;color:var(--gold);font-size:30px;letter-spacing:3px;font-weight:bold;flex-direction:column}
-.about-art small{font-size:12px;margin-top:12px}
-
-.review-note{max-width:650px;margin:auto;background:white;border:1px solid var(--border);padding:25px;border-radius:17px;text-align:center}
-.review-note .stars{font-size:24px;color:var(--gold)}
-.review-note h3{color:var(--brown);font-size:18px}
-.review-note p{font-size:13px;color:var(--muted);line-height:1.9}
-.delivery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.delivery-card{background:white;padding:22px;border:1px solid var(--border);border-radius:15px;text-align:center}
-.delivery-card .icon{font-size:27px}
-.delivery-card h3{color:var(--brown);font-size:15px}
-.delivery-card p{color:var(--muted);font-size:13px;line-height:1.8}
-
-.faq-list{max-width:750px;margin:auto}
-.faq-item{background:white;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.faq-item summary{padding:17px;cursor:pointer;font-size:14px;font-weight:bold;color:var(--brown)}
-.faq-item p{padding:0 17px 17px;margin:0;color:var(--muted);font-size:13px;line-height:1.9}
-
-footer{background:var(--brown);color:white;padding:35px 0 20px;text-align:center}
-footer .logo{color:#ead8c7}
-footer p{font-size:13px;color:#e5d9cd;line-height:1.8}
-.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;font-size:13px;margin:20px 0}
-.copyright{border-top:1px solid #ffffff24;padding-top:18px;color:#d8cbbf;font-size:11px}
-.whatsapp-float{position:fixed;bottom:20px;left:18px;z-index:60;background:#218b57;color:white;border-radius:50px;padding:14px 17px;font-size:13px;font-weight:bold;box-shadow:0 5px 20px #0002}
-
-.cart-overlay,.modal-overlay{position:fixed;inset:0;background:#0007;z-index:100;display:none}
-.cart-overlay.open,.modal-overlay.open{display:block}
-.cart-drawer{position:absolute;top:0;left:0;width:min(430px,100%);height:100%;background:#fffdf9;padding:20px;overflow:auto;box-shadow:var(--shadow)}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:15px}
-.drawer-head h2{margin:0;color:var(--brown)}
-.close-btn{width:38px;height:38px;border:0;border-radius:50%;background:var(--cream);color:var(--brown);font-size:20px}
-.cart-item{display:grid;grid-template-columns:65px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
-.cart-item img{width:65px;height:70px;object-fit:contain;background:var(--cream);border-radius:9px}
-.cart-item h4{margin:3px 0 7px;font-size:14px}
-.cart-item .item-price{font-size:13px;color:var(--gold)}
-.quantity{display:flex;align-items:center;gap:9px;margin-top:9px}
-.quantity button{width:27px;height:27px;border:0;border-radius:7px;background:var(--cream);color:var(--brown)}
-.remove-item{background:none!important;color:#a45b55!important;width:auto!important;font-size:12px}
-.cart-total{display:flex;justify-content:space-between;padding:18px 0;font-weight:bold;color:var(--brown)}
-.checkout-btn{width:100%;background:var(--brown);color:white;border:0;padding:15px;border-radius:11px;font-size:14px;font-weight:bold}
-.clear-btn{width:100%;border:1px solid var(--border);background:white;color:#a45b55;padding:11px;border-radius:10px;margin-top:9px}
-.modal-overlay{overflow:auto;padding:20px}
-.checkout-modal{background:#fffdf9;width:min(500px,100%);margin:20px auto;border-radius:18px;padding:22px}
-.checkout-modal h2{color:var(--brown)}
-.checkout-modal input,.checkout-modal textarea{width:100%;padding:13px;margin:7px 0;border:1px solid var(--border);border-radius:9px;font-size:14px}
-.checkout-modal textarea{min-height:75px}
-.checkout-actions{display:flex;gap:9px;margin-top:12px}
-.checkout-actions button{flex:1}
-.cancel-btn{background:#eee7df;color:var(--brown);border:0;border-radius:10px}
-.toast{position:fixed;bottom:85px;right:50%;transform:translateX(50%);background:var(--brown);color:white;padding:12px 20px;border-radius:30px;font-size:13px;z-index:150;display:none;box-shadow:var(--shadow)}
-.toast.show{display:block}
-
+:root{--bg:#faf7f2;--cream:#f3ece3;--white:#fff;--pink:#ead6d3;--gold:#a18465;--brown:#57483b;--text:#40372f;--muted:#8d8175;--border:#eee5da;--shadow:0 8px 30px #6b514012}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,textarea{font-family:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}img{max-width:100%}.container{width:min(1150px,92%);margin:auto}
+body.dark{--bg:#191613;--cream:#29231e;--white:#241f1b;--pink:#57413e;--gold:#c5a47f;--brown:#e4d4c3;--text:#f0e7de;--muted:#b7a99b;--border:#40362d;--shadow:0 8px 30px #0005}
+.top-note{background:#57483b;color:white;text-align:center;padding:9px 12px;font-size:12px}header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--white) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:15px}.logo{font-size:25px;font-weight:bold;letter-spacing:2px;color:var(--gold)}.logo small{display:block;font-size:10px;letter-spacing:4px;text-align:center;color:var(--muted);margin-top:3px}
+.nav-links{display:flex;align-items:center;gap:23px;font-size:14px;color:var(--brown)}.nav-links a:hover{color:var(--gold)}.nav-actions{display:flex;align-items:center;gap:8px}.nav-btn{border:1px solid var(--border);background:var(--white);color:var(--brown);padding:10px 13px;border-radius:25px;font-size:13px}.cart-btn{background:var(--brown);color:var(--bg)}.cart-count{display:inline-flex;align-items:center;justify-content:center;background:var(--pink);color:var(--brown);width:20px;height:20px;border-radius:50%;font-size:11px;margin-right:5px}
+.hero{padding:48px 0 55px;background:linear-gradient(125deg,#f6eee7,#f1e2dc 55%,#f8f4ed)}.hero-inner{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:35px}.hero-copy{padding:20px 0}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}.hero h1{font-size:clamp(34px,5vw,57px);line-height:1.35;color:#57483b;margin:15px 0}.hero h1 span{color:#a18465}.hero p{color:#776a5e;font-size:16px;line-height:2;max-width:490px}.primary-btn{display:inline-block;background:#57483b;color:white;border:0;border-radius:30px;padding:14px 27px;font-size:14px;font-weight:bold;margin-top:15px}.hero-image{min-height:340px;border-radius:45% 45% 18px 18px;background:linear-gradient(145deg,#e9d8ce,#f8eee9);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:var(--shadow)}.hero-art{width:85%;height:280px;position:relative;display:flex;align-items:center;justify-content:center}.hero-circle{position:absolute;width:245px;height:245px;border-radius:50%;background:linear-gradient(145deg,#fffaf3,#e5d1c2)}.hero-product{position:relative;z-index:2;width:150px;height:205px;border-radius:16px 16px 25px 25px;background:linear-gradient(90deg,#d9c2ad,#fff8ef 35%,#e8d5c3);box-shadow:12px 18px 30px #59443325;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#57483b;border:1px solid #ffffff99}.hero-product:before{content:"";position:absolute;top:-20px;width:52px;height:22px;background:#a18465;border-radius:5px 5px 2px 2px}.hero-product strong{font-size:16px;letter-spacing:2px}.hero-product small{font-size:9px;letter-spacing:2px;margin-top:8px}
+.section{padding:55px 0}.section-head{text-align:center;margin-bottom:30px}.section-head h2{font-size:28px;color:var(--brown);margin:10px 0}.section-head p{color:var(--muted);font-size:14px;line-height:1.8}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature,.product-card,.review-note,.delivery-card,.about-card,.faq-item{background:var(--white);border:1px solid var(--border);border-radius:15px}.feature{padding:20px 14px;text-align:center}.feature-icon{font-size:25px;color:var(--gold)}.feature h3{font-size:15px;color:var(--brown);margin:10px 0 5px}.feature p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.offer-banner{background:linear-gradient(110deg,#e8d4d0,#f4e9e1);border-radius:22px;padding:32px;display:flex;align-items:center;justify-content:space-between;gap:20px}.offer-banner h2{font-size:25px;color:#57483b;margin:0 0 9px}.offer-banner p{color:#76675c;font-size:14px;line-height:1.8;margin:0}.offer-banner .primary-btn{margin:0;white-space:nowrap}
+.search-wrap{max-width:580px;margin:0 auto 20px;position:relative}.search-wrap input{width:100%;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:30px;padding:15px 45px 15px 18px;font-size:14px;outline:none}.search-icon{position:absolute;right:17px;top:15px;color:var(--gold)}.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:15px 0 27px}.category-btn{border:1px solid var(--border);background:var(--white);color:var(--brown);padding:9px 16px;border-radius:25px;font-size:13px}.category-btn.active,.category-btn:hover{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}.toolbar select,.coupon-row input{border:1px solid var(--border);background:var(--white);color:var(--text);padding:11px 13px;border-radius:10px}.products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.product-card{overflow:hidden;transition:.25s;position:relative;min-width:0}.product-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.product-image{height:220px;background:#f8f4ef;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.product-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:8px}.image-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#f3e8df,#faf5ee);color:#a18465;text-align:center}.image-fallback strong{font-size:20px;letter-spacing:2px}.image-fallback small{font-size:9px;letter-spacing:2px;margin-top:6px}.product-info{padding:14px}.product-category{font-size:11px;color:var(--gold);margin-bottom:7px}.product-info h3{font-size:15px;color:var(--brown);margin:0 0 8px;line-height:1.6}.product-description{font-size:12px;color:var(--muted);line-height:1.7;min-height:40px}.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.price{color:var(--gold);font-weight:bold;font-size:17px}.old-price{text-decoration:line-through;color:var(--muted);font-size:12px;margin-left:5px}.stock-label{font-size:11px;color:#64846c}.stock-label.out{color:#ad5951}.add-btn{width:100%;border:0;background:var(--brown);color:var(--bg);padding:11px;border-radius:9px;margin-top:12px;font-weight:bold;font-size:13px}.add-btn:disabled{background:#999;cursor:not-allowed}.heart-btn{position:absolute;top:10px;left:10px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#ffffffed;color:#8c625d;font-size:20px}.heart-btn.active{color:#c34e67}.tag{position:absolute;top:12px;right:10px;background:#a18465;color:white;border-radius:20px;padding:6px 9px;font-size:10px;z-index:2}.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--white);border-radius:15px;border:1px solid var(--border);grid-column:1/-1;line-height:1.8}
+.about{background:#f3ece5}.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}.about-card{padding:30px}.about-card h2{color:#57483b;font-size:27px}.about-card p{color:var(--muted);font-size:14px;line-height:2}.about-art{min-height:240px;border-radius:20px;background:linear-gradient(135deg,#e8d6d1,#f8eee8);display:flex;justify-content:center;align-items:center;text-align:center;color:#a18465;font-size:30px;letter-spacing:3px;font-weight:bold;flex-direction:column}.about-art small{font-size:12px;margin-top:12px}
+.review-note{max-width:650px;margin:auto;padding:25px;text-align:center}.review-note .stars{font-size:24px;color:var(--gold)}.review-note h3{color:var(--brown);font-size:18px}.review-note p{font-size:13px;color:var(--muted);line-height:1.9}.delivery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.delivery-card{padding:22px;text-align:center}.delivery-card .icon{font-size:27px}.delivery-card h3{color:var(--brown);font-size:15px}.delivery-card p{color:var(--muted);font-size:13px;line-height:1.8}.faq-list{max-width:750px;margin:auto}.faq-item{margin-bottom:10px;overflow:hidden}.faq-item summary{padding:17px;cursor:pointer;font-size:14px;font-weight:bold;color:var(--brown)}.faq-item p{padding:0 17px 17px;margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+footer{background:#57483b;color:white;padding:35px 0 20px;text-align:center}footer .logo{color:#ead8c7}footer p{font-size:13px;color:#e5d9cd;line-height:1.8}.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;font-size:13px;margin:20px 0}.copyright{border-top:1px solid #ffffff24;padding-top:18px;color:#d8cbbf;font-size:11px}.whatsapp-float{position:fixed;bottom:20px;left:18px;z-index:60;background:#218b57;color:white;border-radius:50px;padding:14px 17px;font-size:13px;font-weight:bold;box-shadow:0 5px 20px #0002}
+.cart-overlay,.modal-overlay{position:fixed;inset:0;background:#0007;z-index:100;display:none}.cart-overlay.open,.modal-overlay.open{display:block}.cart-drawer{position:absolute;top:0;left:0;width:min(430px,100%);height:100%;background:var(--white);color:var(--text);padding:20px;overflow:auto;box-shadow:var(--shadow)}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:15px}.drawer-head h2{margin:0;color:var(--brown)}.close-btn{width:38px;height:38px;border:0;border-radius:50%;background:var(--cream);color:var(--brown);font-size:20px}.cart-item{display:grid;grid-template-columns:65px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}.cart-item img{width:65px;height:70px;object-fit:contain;background:var(--cream);border-radius:9px}.cart-item h4{margin:3px 0 7px;font-size:14px}.item-price{font-size:13px;color:var(--gold)}.quantity{display:flex;align-items:center;gap:9px;margin-top:9px}.quantity button{width:27px;height:27px;border:0;border-radius:7px;background:var(--cream);color:var(--brown)}.remove-item{background:none!important;color:#a45b55!important;width:auto!important;font-size:12px}.cart-total{display:flex;justify-content:space-between;padding:18px 0;font-weight:bold;color:var(--brown)}.checkout-btn{width:100%;background:var(--brown);color:var(--bg);border:0;padding:15px;border-radius:11px;font-size:14px;font-weight:bold}.clear-btn{width:100%;border:1px solid var(--border);background:var(--white);color:#a45b55;padding:11px;border-radius:10px;margin-top:9px}
+.modal-overlay{overflow:auto;padding:20px}.checkout-modal,.detail-modal{background:var(--white);color:var(--text);width:min(520px,100%);margin:20px auto;border-radius:18px;padding:22px}.checkout-modal input,.checkout-modal textarea,.review-form input,.review-form textarea{width:100%;padding:13px;margin:7px 0;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;font-size:14px}.checkout-modal textarea{min-height:75px}.checkout-actions{display:flex;gap:9px;margin-top:12px}.checkout-actions button{flex:1}.cancel-btn{background:var(--cream);color:var(--brown);border:0;border-radius:10px}.toast{position:fixed;bottom:85px;right:50%;transform:translateX(50%);background:var(--brown);color:var(--bg);padding:12px 20px;border-radius:30px;font-size:13px;z-index:150;display:none;box-shadow:var(--shadow)}.toast.show{display:block}
+.free-shipping{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;margin:15px 0;color:var(--muted);font-size:12px}.progress{height:7px;background:var(--cream);border-radius:9px;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;background:var(--gold);width:0}.coupon-row{display:flex;gap:7px;margin:12px 0}.coupon-row input{flex:1;min-width:0}.small-btn{border:0;background:var(--gold);color:white;border-radius:9px;padding:0 14px}.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.detail-layout img{width:100%;max-height:300px;object-fit:contain;background:var(--cream);border-radius:12px}.stars-input{display:flex;gap:8px;justify-content:center;font-size:26px;color:var(--gold);margin:8px}.review-card{border-top:1px solid var(--border);padding:12px 0;text-align:right}.review-card .stars{color:var(--gold)}.muted{color:var(--muted);font-size:12px}
 @media(max-width:850px){.products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav-links{gap:12px}}
-@media(max-width:650px){
-.nav{min-height:65px;flex-wrap:wrap;padding:9px 0}
-.logo{font-size:21px}
-.nav-links{order:3;width:100%;justify-content:center;padding:8px 0 3px;font-size:12px;gap:18px}
-.nav-actions{margin-right:auto}
-.nav-btn{padding:9px 11px;font-size:12px}
-.hero{padding:30px 0 35px}
-.hero-inner{grid-template-columns:1fr;gap:22px}
-.hero-copy{text-align:center;padding:5px 0}
-.hero p{margin:0 auto;font-size:14px}
-.hero-image{min-height:225px;border-radius:25px}
-.hero-art{height:210px}
-.hero-circle{width:180px;height:180px}
-.hero-product{width:115px;height:155px}
-.hero-product strong{font-size:13px}
-.section{padding:40px 0}
-.section-head h2{font-size:24px}
-.features{gap:8px}
-.feature{padding:15px 7px}
-.feature h3{font-size:12px}
-.feature p{font-size:10px}
-.offer-banner{padding:23px;display:block;text-align:center}
-.offer-banner h2{font-size:22px}
-.offer-banner .primary-btn{margin-top:15px}
-.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.product-image{height:165px}
-.product-info{padding:11px}
-.product-info h3{font-size:13px}
-.product-description{font-size:11px;min-height:38px}
-.price{font-size:15px}
-.add-btn{font-size:12px;padding:10px 5px}
-.about-inner{grid-template-columns:1fr}
-.about-art{min-height:160px}
-.delivery-grid{grid-template-columns:1fr}
-.whatsapp-float{bottom:14px;left:12px;padding:12px 14px}
-}
+@media(max-width:650px){.nav{min-height:65px;flex-wrap:wrap;padding:9px 0}.logo{font-size:21px}.nav-links{order:3;width:100%;justify-content:center;padding:8px 0 3px;font-size:12px;gap:15px}.nav-actions{margin-right:auto}.nav-btn{padding:9px 10px;font-size:11px}.hero{padding:30px 0 35px}.hero-inner{grid-template-columns:1fr;gap:22px}.hero-copy{text-align:center;padding:5px 0}.hero p{margin:0 auto;font-size:14px}.hero-image{min-height:225px;border-radius:25px}.hero-art{height:210px}.hero-circle{width:180px;height:180px}.hero-product{width:115px;height:155px}.section{padding:40px 0}.section-head h2{font-size:24px}.features{gap:8px}.feature{padding:15px 7px}.feature h3{font-size:12px}.feature p{font-size:10px}.offer-banner{padding:23px;display:block;text-align:center}.offer-banner h2{font-size:22px}.offer-banner .primary-btn{margin-top:15px}.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-image{height:165px}.product-info{padding:11px}.product-info h3{font-size:13px}.product-description{font-size:11px;min-height:38px}.price{font-size:15px}.add-btn{font-size:12px;padding:10px 5px}.about-inner{grid-template-columns:1fr}.about-art{min-height:160px}.delivery-grid{grid-template-columns:1fr}.whatsapp-float{bottom:14px;left:12px;padding:12px 14px}.detail-layout{grid-template-columns:1fr}.checkout-actions{flex-direction:column}}
 </style>
 </head>
-
 <body>
 <div class="top-note">أهلاً بالجميع في Glow Care ✨ عالم الجمال والعناية</div>
-
-<header>
-<div class="container nav">
+<header><div class="container nav">
 <a href="#home" class="logo">GLOW CARE<small>BEAUTY & CARE</small></a>
-<nav class="nav-links">
-<a href="#home">الرئيسية</a>
-<a href="#products">المنتجات</a>
-<a href="#offers">العروض</a>
-<a href="#about">من نحن</a>
-<a href="#faq">الأسئلة الشائعة</a>
-</nav>
-<div class="nav-actions">
-<button class="nav-btn cart-btn" onclick="openCart()">السلة <span class="cart-count" id="cartCount">0</span></button>
-</div>
-</div>
-</header>
-
+<nav class="nav-links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#offers">العروض</a><a href="#about">من نحن</a><a href="#faq">الأسئلة الشائعة</a></nav>
+<div class="nav-actions"><button class="nav-btn" onclick="toggleTheme()" id="themeBtn" aria-label="تغيير المظهر">☾</button><button class="nav-btn" onclick="showFavorites()">♡ <span id="favCount">0</span></button><button class="nav-btn cart-btn" onclick="openCart()">السلة <span class="cart-count" id="cartCount">0</span></button></div>
+</div></header>
 <main>
-
-<section class="hero" id="home">
-<div class="container hero-inner">
-<div class="hero-copy">
-<div class="eyebrow">YOUR BEAUTY, OUR PASSION</div>
-<h1>الجمال يبدأ<br><span>من العناية</span></h1>
-<p>مرحباً بك في Glow Care. اكتشف مجموعة مختارة من منتجات العناية بالبشرة والشعر والجمال، واستمتع بتجربة تسوق سهلة وأنيقة.</p>
-<a href="#products" class="primary-btn">تصفح المنتجات ←</a>
-</div>
-<div class="hero-image">
-<div class="hero-art">
-<div class="hero-circle"></div>
-<div class="hero-product">
-<strong>GLOW CARE</strong>
-<small>BEAUTY & CARE</small>
-</div>
-<span class="hero-decoration one">✧</span>
-<span class="hero-decoration two">♡</span>
-</div>
-</div>
-</div>
-</section>
-
-<section class="container section" style="padding-top:25px;padding-bottom:30px">
-<div class="features">
-<div class="feature"><div class="feature-icon">♡</div><h3>اختيارات بعناية</h3><p>منتجات مختارة لتجربة مميزة.</p></div>
-<div class="feature"><div class="feature-icon">✧</div><h3>تجربة سهلة</h3><p>تصفح المنتجات واطلب بكل سهولة.</p></div>
-<div class="feature"><div class="feature-icon">☏</div><h3>تواصل مباشر</h3><p>نحن هنا للإجابة عن استفساراتكم.</p></div>
-</div>
-</section>
-
-<section class="container section" id="offers" style="padding-top:20px">
-<div class="offer-banner">
-<div>
-<div class="eyebrow">GLOW CARE SELECTION</div>
-<h2>اكتشف اختياراتنا المميزة ✨</h2>
-<p>تصفح منتجاتنا واكتشف الجديد. للاستفسار عن العروض المتاحة تواصل معنا مباشرة.</p>
-</div>
-<a class="primary-btn" href="https://wa.me/963981655749" target="_blank" rel="noopener">استفسر عن العروض</a>
-</div>
-</section>
-
-<!-- جميع المنتجات فقط -->
-<section class="container section" id="products">
-<div class="section-head">
-<div class="eyebrow">OUR COLLECTION</div>
-<h2>جميع المنتجات</h2>
-<p>تصفح المنتجات المتوفرة في المتجر واختر ما يناسبك.</p>
-</div>
-
-<div class="search-wrap">
-<span class="search-icon">⌕</span>
-<input id="searchInput" type="search" placeholder="ابحث عن اسم المنتج أو التصنيف..." oninput="applyFilters()">
-</div>
-
-<div class="categories" id="categories"></div>
-
-<div class="products-grid" id="productsGrid">
-<div class="empty">جار تحميل المنتجات...</div>
-</div>
-</section>
-
-<section class="about section" id="about">
-<div class="container about-inner">
-<div class="about-card">
-<div class="eyebrow">ABOUT GLOW CARE</div>
-<h2>الجمال في التفاصيل ❤️</h2>
-<p>في Glow Care نؤمن أن العناية بالنفس تبدأ من اختيار المنتجات المناسبة. هدفنا توفير تجربة تسوق سهلة ومريحة، مع الاهتمام بالتفاصيل والجودة.</p>
-<p>تصفح مجموعتنا واكتشف المنتجات، ونحن هنا لمساعدتك.</p>
-<a href="#products" class="primary-btn">اكتشف المنتجات</a>
-</div>
-<div class="about-art">
-GLOW CARE
-<small>BEAUTY IS IN THE DETAILS</small>
-</div>
-</div>
-</section>
-
-<section class="container section" id="reviews">
-<div class="section-head">
-<div class="eyebrow">CUSTOMER LOVE</div>
-<h2>آراء العملاء</h2>
-<p>ثقتكم هي أجمل ما في Glow Care.</p>
-</div>
-<div class="review-note">
-<div class="stars">♡ ♡ ♡</div>
-<h3>نحب سماع تجربتكم!</h3>
-<p>شاركونا رأيكم بعد تجربة منتجات Glow Care. نحرص على عرض الآراء الحقيقية بكل شفافية.</p>
-<a href="https://wa.me/963981655749?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%B1%D8%A3%D9%8A%D9%8A%20%D8%A8%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20Glow%20Care" target="_blank" rel="noopener" class="primary-btn">شارك تجربتك</a>
-</div>
-</section>
-
-<section class="container section" id="delivery">
-<div class="section-head">
-<div class="eyebrow">DELIVERY & SUPPORT</div>
-<h2>التوصيل وخدمة العملاء</h2>
-<p>نحن هنا لمساعدتك قبل الطلب وبعده.</p>
-</div>
-<div class="delivery-grid">
-<div class="delivery-card"><div class="icon">📦</div><h3>متابعة الطلب</h3><p>يمكنك التواصل معنا للاستفسار عن حالة طلبك.</p></div>
-<div class="delivery-card"><div class="icon">🚚</div><h3>تفاصيل التوصيل</h3><p>اسأل فريقنا عن مناطق التوصيل والمدة والتكلفة قبل تأكيد طلبك.</p></div>
-<div class="delivery-card"><div class="icon">💬</div><h3>تواصل معنا</h3><p>يسعدنا الإجابة عن أسئلتكم والمساعدة في اختيار المنتجات.</p></div>
-</div>
-</section>
-
-<section class="container section" id="faq">
-<div class="section-head">
-<div class="eyebrow">NEED HELP?</div>
-<h2>الأسئلة الشائعة</h2>
-</div>
-<div class="faq-list">
-<details class="faq-item"><summary>كيف أطلب منتجاً من المتجر؟</summary><p>اختر المنتج واضغط إضافة إلى السلة، ثم افتح السلة وأكمل البيانات واضغط تأكيد الطلب وإرساله عبر واتساب.</p></details>
-<details class="faq-item"><summary>كيف أعرف تكلفة التوصيل؟</summary><p>تختلف تفاصيل التوصيل حسب المنطقة. تواصل معنا عبر واتساب لمعرفة التكلفة والمدة قبل تأكيد طلبك.</p></details>
-<details class="faq-item"><summary>هل يمكن الاستفسار عن منتج قبل شرائه؟</summary><p>بالتأكيد، يمكنك التواصل معنا عبر واتساب وذكر اسم المنتج للحصول على المساعدة.</p></details>
-<details class="faq-item"><summary>كيف أتابع طلبي بعد إرساله؟</summary><p>يمكنك التواصل معنا عبر واتساب وذكر رقم الطلب أو الاسم ورقم الهاتف المستخدم عند الطلب.</p></details>
-<details class="faq-item"><summary>هل الأسعار المعروضة بالدولار؟</summary><p>نعم، الأسعار المعروضة في المتجر بالدولار الأمريكي.</p></details>
-</div>
-</section>
-
+<section class="hero" id="home"><div class="container hero-inner"><div class="hero-copy"><div class="eyebrow">YOUR BEAUTY, OUR PASSION</div><h1>الجمال يبدأ<br><span>من العناية</span></h1><p>مرحباً بك في Glow Care. اكتشف مجموعة مختارة من منتجات العناية بالبشرة والشعر والجمال، واستمتع بتجربة تسوق سهلة وأنيقة.</p><a href="#products" class="primary-btn">تصفح المنتجات ←</a></div><div class="hero-image"><div class="hero-art"><div class="hero-circle"></div><div class="hero-product"><strong>GLOW CARE</strong><small>BEAUTY & CARE</small></div></div></div></div></section>
+<section class="container section" style="padding-top:25px;padding-bottom:30px"><div class="features"><div class="feature"><div class="feature-icon">♡</div><h3>اختيارات بعناية</h3><p>منتجات مختارة لتجربة مميزة.</p></div><div class="feature"><div class="feature-icon">✧</div><h3>تجربة سهلة</h3><p>تصفح المنتجات واطلب بكل سهولة.</p></div><div class="feature"><div class="feature-icon">☏</div><h3>تواصل مباشر</h3><p>نحن هنا للإجابة عن استفساراتكم.</p></div></div></section>
+<section class="container section" id="offers" style="padding-top:20px"><div class="offer-banner"><div><div class="eyebrow">GLOW CARE SELECTION</div><h2>اكتشف اختياراتنا المميزة ✨</h2><p>تصفح منتجاتنا واكتشف الجديد. للاستفسار عن العروض المتاحة تواصل معنا مباشرة.</p></div><a class="primary-btn" href="https://wa.me/963981655749" target="_blank" rel="noopener">استفسر عن العروض</a></div></section>
+<section class="container section" id="products"><div class="section-head"><div class="eyebrow">OUR COLLECTION</div><h2>جميع المنتجات</h2><p>تصفح المنتجات المتوفرة في المتجر واختر ما يناسبك.</p></div>
+<div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="ابحث عن اسم المنتج أو التصنيف..." oninput="applyFilters()"></div><div class="categories" id="categories"></div>
+<div class="toolbar"><select id="sortSelect" onchange="applyFilters()"><option value="new">الأحدث أولاً</option><option value="popular">الأكثر مبيعاً</option><option value="priceLow">السعر: الأقل أولاً</option><option value="priceHigh">السعر: الأعلى أولاً</option><option value="discount">أكبر خصم</option></select><span class="muted" id="resultCount"></span></div>
+<div class="products-grid" id="productsGrid"><div class="empty">جار تحميل المنتجات...</div></div></section>
+<section class="container section" id="popular"><div class="section-head"><div class="eyebrow">BEST SELLERS</div><h2>الأكثر مبيعاً</h2><p>اختيارات يحبها عملاؤنا.</p></div><div class="products-grid" id="popularGrid"><div class="empty">جار التحميل...</div></div></section>
+<section class="container section" id="recent"><div class="section-head"><div class="eyebrow">RECENTLY VIEWED</div><h2>شوهدت مؤخراً</h2></div><div class="products-grid" id="recentGrid"><div class="empty">ستظهر هنا المنتجات التي شاهدتها.</div></div></section>
+<section class="about section" id="about"><div class="container about-inner"><div class="about-card"><div class="eyebrow">ABOUT GLOW CARE</div><h2>الجمال في التفاصيل ❤️</h2><p>في Glow Care نؤمن أن العناية بالنفس تبدأ من اختيار المنتجات المناسبة. هدفنا توفير تجربة تسوق سهلة ومريحة، مع الاهتمام بالتفاصيل والجودة.</p><p>تصفح مجموعتنا واكتشف المنتجات، ونحن هنا لمساعدتك.</p><a href="#products" class="primary-btn">اكتشف المنتجات</a></div><div class="about-art">GLOW CARE<small>BEAUTY IS IN THE DETAILS</small></div></div></section>
+<section class="container section" id="reviews"><div class="section-head"><div class="eyebrow">CUSTOMER LOVE</div><h2>آراء العملاء</h2><p>ثقتكم هي أجمل ما في Glow Care.</p></div><div class="review-note"><div class="stars">♡ ♡ ♡</div><h3>نحب سماع تجربتكم!</h3><p>يمكنك تقييم المنتجات بعد تجربتها ومشاركة رأيك معنا.</p></div></section>
+<section class="container section" id="delivery"><div class="section-head"><div class="eyebrow">DELIVERY & SUPPORT</div><h2>التوصيل وخدمة العملاء</h2><p>نحن هنا لمساعدتك قبل الطلب وبعده.</p></div><div class="delivery-grid"><div class="delivery-card"><div class="icon">📦</div><h3>متابعة الطلب</h3><p>يمكنك التواصل معنا للاستفسار عن حالة طلبك.</p></div><div class="delivery-card"><div class="icon">🚚</div><h3>تفاصيل التوصيل</h3><p>اسأل فريقنا عن مناطق التوصيل والمدة والتكلفة قبل تأكيد طلبك.</p></div><div class="delivery-card"><div class="icon">💬</div><h3>تواصل معنا</h3><p>يسعدنا الإجابة عن أسئلتكم والمساعدة في اختيار المنتجات.</p></div></div></section>
+<section class="container section" id="faq"><div class="section-head"><div class="eyebrow">NEED HELP?</div><h2>الأسئلة الشائعة</h2></div><div class="faq-list"><details class="faq-item"><summary>كيف أطلب منتجاً من المتجر؟</summary><p>اختر المنتج واضغط إضافة إلى السلة، ثم أكمل البيانات وأرسل الطلب عبر واتساب.</p></details><details class="faq-item"><summary>كيف أعرف تكلفة التوصيل؟</summary><p>تختلف تفاصيل التوصيل حسب المنطقة. تواصل معنا عبر واتساب لمعرفة التكلفة والمدة.</p></details><details class="faq-item"><summary>هل الأسعار المعروضة بالدولار؟</summary><p>نعم، الأسعار المعروضة في المتجر بالدولار الأمريكي.</p></details></div></section>
 </main>
-
-<footer>
-<div class="container">
-<div class="logo">GLOW CARE</div>
-<p>الجمال يبدأ من العناية، والتفاصيل تصنع الفرق.</p>
-<div class="footer-links">
-<a href="#home">الرئيسية</a>
-<a href="#products">المنتجات</a>
-<a href="#delivery">التوصيل</a>
-<a href="#faq">الأسئلة الشائعة</a>
-<a href="https://wa.me/963981655749" target="_blank" rel="noopener">تواصل معنا</a>
-</div>
-<div class="copyright">© 2026 Glow Care. جميع الحقوق محفوظة.</div>
-</div>
-</footer>
-
+<footer><div class="container"><div class="logo">GLOW CARE</div><p>الجمال يبدأ من العناية، والتفاصيل تصنع الفرق.</p><div class="footer-links"><a href="#home">الرئيسية</a><a href="#products">المنتجات</a><a href="#delivery">التوصيل</a><a href="#faq">الأسئلة الشائعة</a><a href="https://wa.me/963981655749" target="_blank">تواصل معنا</a></div><div class="copyright">© 2026 Glow Care. جميع الحقوق محفوظة.</div></div></footer>
 <a class="whatsapp-float" href="https://wa.me/963981655749" target="_blank" rel="noopener">واتساب ✆</a>
-
-<div class="cart-overlay" id="cartOverlay" onclick="overlayClose(event)">
-<div class="cart-drawer">
-<div class="drawer-head"><h2>سلة المشتريات</h2><button class="close-btn" onclick="closeCart()">×</button></div>
-<div id="cartItems"></div>
-<div class="cart-total"><span>المجموع</span><span id="cartTotal">0.00 $</span></div>
-<button class="checkout-btn" onclick="openCheckout()">إتمام الطلب</button>
-<button class="clear-btn" onclick="clearCart()">إفراغ السلة</button>
-</div>
-</div>
-
-<div class="modal-overlay" id="checkoutOverlay">
-<div class="checkout-modal">
-<div class="drawer-head"><h2>إتمام الطلب</h2><button class="close-btn" onclick="closeCheckout()">×</button></div>
-<p style="font-size:13px;color:#8d8175;line-height:1.8">يرجى إدخال البيانات بشكل صحيح حتى نتمكن من التواصل معك.</p>
-<input id="customerName" type="text" placeholder="الاسم الكامل">
-<input id="customerPhone" type="tel" placeholder="رقم الهاتف">
-<textarea id="customerAddress" placeholder="العنوان بالتفصيل"></textarea>
-<textarea id="customerNotes" placeholder="ملاحظات إضافية (اختياري)"></textarea>
-<div id="checkoutMessage" style="font-size:13px;color:#a34b43;margin-top:8px"></div>
-<div class="checkout-actions">
-<button class="checkout-btn" id="confirmOrderBtn" onclick="submitOrder()">تأكيد الطلب وإرساله عبر واتساب</button>
-<button class="cancel-btn" onclick="closeCheckout()">رجوع</button>
-</div>
-</div>
-</div>
-
+<div class="cart-overlay" id="cartOverlay" onclick="overlayClose(event)"><div class="cart-drawer"><div class="drawer-head"><h2>سلة المشتريات</h2><button class="close-btn" onclick="closeCart()">×</button></div><div id="cartItems"></div>
+<div class="free-shipping"><div id="shippingText">أضف منتجات إلى سلتك.</div><div class="progress"><span id="shippingProgress"></span></div></div>
+<div class="coupon-row"><input id="couponInput" placeholder="كود الخصم"><button class="small-btn" onclick="applyCoupon()">تطبيق</button></div><div id="couponMessage" class="muted"></div>
+<div class="cart-total"><span>المجموع قبل الخصم</span><span id="cartSubtotal">0.00 $</span></div><div class="cart-total"><span>الخصم</span><span id="discountValue">0.00 $</span></div><div class="cart-total"><span>المجموع النهائي</span><span id="cartTotal">0.00 $</span></div><button class="checkout-btn" onclick="openCheckout()">إتمام الطلب</button><button class="clear-btn" onclick="clearCart()">إفراغ السلة</button></div></div>
+<div class="modal-overlay" id="checkoutOverlay"><div class="checkout-modal"><div class="drawer-head"><h2>إتمام الطلب</h2><button class="close-btn" onclick="closeCheckout()">×</button></div><p class="muted">يرجى إدخال البيانات بشكل صحيح حتى نتمكن من التواصل معك.</p><input id="customerName" placeholder="الاسم الكامل"><input id="customerPhone" type="tel" placeholder="رقم الهاتف"><textarea id="customerAddress" placeholder="العنوان بالتفصيل"></textarea><textarea id="customerNotes" placeholder="ملاحظات إضافية (اختياري)"></textarea><div id="checkoutMessage" style="font-size:13px;color:#a34b43;margin-top:8px"></div><div class="checkout-actions"><button class="checkout-btn" id="confirmOrderBtn" onclick="submitOrder()">تأكيد الطلب وإرساله عبر واتساب</button><button class="cancel-btn" onclick="closeCheckout()">رجوع</button></div></div></div>
+<div class="modal-overlay" id="detailOverlay" onclick="if(event.target.id==='detailOverlay')closeDetails()"><div class="detail-modal" id="detailContent"></div></div>
+<div class="modal-overlay" id="reviewOverlay" onclick="if(event.target.id==='reviewOverlay')closeReview()"><div class="checkout-modal"><div class="drawer-head"><h2>قيّم المنتج</h2><button class="close-btn" onclick="closeReview()">×</button></div><div id="reviewProductName"></div><div class="stars-input" id="starPicker"><button onclick="setStars(1)">☆</button><button onclick="setStars(2)">☆</button><button onclick="setStars(3)">☆</button><button onclick="setStars(4)">☆</button><button onclick="setStars(5)">☆</button></div><input id="reviewerName" placeholder="اسمك (اختياري)"><textarea id="reviewText" placeholder="اكتب تجربتك (اختياري)"></textarea><button class="checkout-btn" onclick="submitReview()">إرسال التقييم</button><p class="muted">تُنشر التقييمات بعد مراجعتها من إدارة المتجر.</p></div></div>
 <div class="toast" id="toast"></div>
-
 <script>
+/* إعدادات المتجر */
 const SUPABASE_URL="https://mhhflkwxjsfenqymjwzg.supabase.co";
 const SUPABASE_KEY="sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
 const WHATSAPP_NUMBER="963981655749";
-
+const FREE_SHIPPING_THRESHOLD=100;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let allProducts=[],selectedCategory="all",cart=loadJSON("glowcare_cart",[]),favorites=new Set(loadJSON("glowcare_favorites",[]).map(String)),recentIds=loadJSON("glowcare_recent",[]),activeCoupon=null,reviewProductId=null,selectedStars=5;
 
-let allProducts=[];
-let selectedCategory="all";
-let cart=loadCart();
+function loadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v??fallback}catch{return fallback}}
+function saveJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(v){return (Number(v)||0).toFixed(2)}
+function norm(v){return String(v??"").trim().replace(/\s+/g," ").toLowerCase()}
+function priceOf(p){return Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?Number(p.sale_price):Number(p.price)||0}
+function oldPriceOf(p){return priceOf(p)<Number(p.price)?Number(p.price):0}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2300)}
 
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[char]);
-}
+function toggleTheme(){document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");localStorage.setItem("glowcare_theme",dark?"dark":"light");document.getElementById("themeBtn").textContent=dark?"☀":"☾"}
+if(localStorage.getItem("glowcare_theme")==="dark")toggleTheme();
 
-function normalizeCategory(value){
-return String(value??"").trim().replace(/\s+/g," ").toLowerCase();
-}
-
-function formatPrice(value){
-return (Number(value)||0).toFixed(2);
-}
-
-function loadCart(){
-try{
-const saved=JSON.parse(localStorage.getItem("glowcare_cart")||"[]");
-return Array.isArray(saved)?saved:[];
-}catch{return []}
-}
-
-function saveCart(){
-localStorage.setItem("glowcare_cart",JSON.stringify(cart));
-}
-
-function showToast(message){
-const toast=document.getElementById("toast");
-toast.textContent=message;
-toast.classList.add("show");
-setTimeout(()=>toast.classList.remove("show"),2300);
-}
-
-/* تحميل المنتجات الموجودة فقط */
 async function loadProducts(){
-
-const grid=document.getElementById("productsGrid");
-grid.innerHTML='<div class="empty">جار تحميل المنتجات...</div>';
-
-try{
-
-const {data,error}=await db.from("products")
-.select("id,name,description,price,image_url,category,stock,active,created_at")
-.eq("active",true)
-.order("created_at",{ascending:false});
-
-if(error)throw error;
-
-allProducts=data||[];
-
-renderCategories();
-applyFilters();
-
-}catch(error){
-
-console.error("Products loading error:",error);
-
-grid.innerHTML='<div class="empty">تعذر تحميل المنتجات حالياً. يرجى المحاولة لاحقاً.</div>';
-
+ const grid=document.getElementById("productsGrid");grid.innerHTML='<div class="empty">جار تحميل المنتجات...</div>';
+ try{
+  const {data,error}=await db.from("products").select("id,name,description,price,sale_price,image_url,category,stock,active,created_at,sold_count").eq("active",true).order("created_at",{ascending:false});
+  if(error)throw error;allProducts=data||[];renderCategories();applyFilters();renderPopular();renderRecent();updateFavoritesCount();
+ }catch(e){console.error(e);grid.innerHTML='<div class="empty">تعذر تحميل المنتجات. تأكد من إعداد قاعدة البيانات وسياسات الوصول.</div>'}
 }
-}
-
-/* عرض الأقسام */
 function renderCategories(){
-
-const categoryMap=new Map();
-
-allProducts.forEach(product=>{
-
-const original=String(product.category||"").trim().replace(/\s+/g," ");
-if(!original)return;
-
-const key=normalizeCategory(original);
-
-if(!categoryMap.has(key)){
-categoryMap.set(key,original);
+ const map=new Map();allProducts.forEach(p=>{const v=String(p.category||"").trim().replace(/\s+/g," ");if(v&&!map.has(norm(v)))map.set(norm(v),v)});
+ const el=document.getElementById("categories");el.innerHTML="";
+ [["all","الكل"],...Array.from(map.entries()).map(([k,v])=>[v,v])].forEach(([key,label])=>{const b=document.createElement("button");b.className="category-btn";b.textContent=label;b.dataset.category=key;b.onclick=()=>selectCategory(key);el.appendChild(b)});updateActiveCategory();
 }
-
-});
-
-const categories=[...categoryMap.values()];
-const container=document.getElementById("categories");
-
-container.innerHTML="";
-
-const allButton=document.createElement("button");
-allButton.type="button";
-allButton.className="category-btn";
-allButton.textContent="الكل";
-allButton.dataset.category="all";
-allButton.addEventListener("click",()=>selectCategory("all"));
-container.appendChild(allButton);
-
-categories.forEach(category=>{
-
-const button=document.createElement("button");
-button.type="button";
-button.className="category-btn";
-button.textContent=category;
-button.dataset.category=category;
-button.addEventListener("click",()=>selectCategory(category));
-container.appendChild(button);
-
-});
-
-updateActiveCategory();
-}
-
-function updateActiveCategory(){
-
-document.querySelectorAll(".category-btn").forEach(button=>{
-
-const isActive=
-normalizeCategory(button.dataset.category)===
-normalizeCategory(selectedCategory);
-
-button.classList.toggle("active",isActive);
-
-});
-
-}
-
-function selectCategory(category){
-selectedCategory=category||"all";
-updateActiveCategory();
-applyFilters();
-}
-
-/* البحث والتصفية */
+function updateActiveCategory(){document.querySelectorAll(".category-btn").forEach(b=>b.classList.toggle("active",norm(b.dataset.category)===norm(selectedCategory)))}
+function selectCategory(c){selectedCategory=c;updateActiveCategory();applyFilters()}
 function applyFilters(){
-
-const searchInput=document.getElementById("searchInput");
-const query=String(searchInput?.value||"").trim().toLowerCase();
-const selected=normalizeCategory(selectedCategory);
-
-const filtered=allProducts.filter(product=>{
-
-const productCategory=normalizeCategory(product.category);
-
-const matchesCategory=
-selected==="all"||productCategory===selected;
-
-const searchText=[
-product.name,
-product.description,
-product.category
-].map(value=>String(value||"").toLowerCase()).join(" ");
-
-const matchesSearch=searchText.includes(query);
-
-return matchesCategory&&matchesSearch;
-
-});
-
-updateActiveCategory();
-renderProducts(filtered);
+ const q=norm(document.getElementById("searchInput").value),cat=norm(selectedCategory);let list=allProducts.filter(p=>(cat==="all"||norm(p.category)===cat)&&norm([p.name,p.description,p.category].join(" ")).includes(q));
+ const sort=document.getElementById("sortSelect").value;
+ if(sort==="popular")list.sort((a,b)=>(Number(b.sold_count)||0)-(Number(a.sold_count)||0));
+ if(sort==="priceLow")list.sort((a,b)=>priceOf(a)-priceOf(b));if(sort==="priceHigh")list.sort((a,b)=>priceOf(b)-priceOf(a));
+ if(sort==="discount")list.sort((a,b)=>(oldPriceOf(b)-priceOf(b))-(oldPriceOf(a)-priceOf(a)));
+ if(sort==="new")list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ document.getElementById("resultCount").textContent=list.length+" منتج";renderProducts(list);
 }
-
-/* عرض المنتجات */
-function createProductCard(product){
-
-const stock=Number(product.stock)||0;
-const available=stock>0;
-const image=String(product.image_url||"").trim();
-
-return `
-<article class="product-card">
-<div class="product-image">
-
-${image?`
-<img
-src="${escapeHTML(image)}"
-alt="${escapeHTML(product.name)}"
-loading="lazy"
-onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
->
-`:''}
-
-<div class="image-fallback" style="${image?'':'display:flex'}">
-<strong>GLOW CARE</strong>
-<small>BEAUTY & CARE</small>
-</div>
-
-</div>
-
-<div class="product-info">
-<div class="product-category">${escapeHTML(product.category||"منتجاتنا")}</div>
-<h3>${escapeHTML(product.name)}</h3>
-<div class="product-description">${escapeHTML(product.description||"اكتشف هذا المنتج من Glow Care.")}</div>
-
-<div class="product-bottom">
-<span class="price">${formatPrice(product.price)} $</span>
-<span class="stock-label ${available?"":"out"}">${available?"متوفر":"غير متوفر"}</span>
-</div>
-
-<button class="add-btn" ${available?"":"disabled"}
-onclick="addToCart('${escapeHTML(product.id)}')">
-${available?"إضافة إلى السلة":"نفد المخزون"}
-</button>
-</div>
-</article>`;
+function card(p){
+ const stock=Number(p.stock)||0,price=priceOf(p),old=oldPriceOf(p),fav=favorites.has(String(p.id));
+ return `<article class="product-card"><div class="product-image">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`:`<div class="image-fallback"><strong>GLOW CARE</strong><small>BEAUTY & CARE</small></div>`}
+ <button class="heart-btn ${fav?"active":""}" onclick="toggleFavorite('${esc(p.id)}')" aria-label="إضافة للمفضلة">${fav?"♥":"♡"}</button>${old?`<span class="tag">خصم ${Math.round((old-price)/old*100)}%</span>`:""}</div>
+ <div class="product-info"><div class="product-category">${esc(p.category||"منتجاتنا")}</div><h3>${esc(p.name)}</h3><div class="product-description">${esc(p.description||"اكتشف هذا المنتج من Glow Care.")}</div>
+ <div class="product-bottom"><span>${old?`<span class="old-price">${money(old)} $</span>`:""}<span class="price">${money(price)} $</span></span><span class="stock-label ${stock>0?"":"out"}">${stock>0?"متوفر":"غير متوفر"}</span></div>
+ <button class="add-btn" ${stock>0?"":"disabled"} onclick="addToCart('${esc(p.id)}')">${stock>0?"إضافة إلى السلة":"نفد المخزون"}</button><button class="nav-btn" style="width:100%;margin-top:7px" onclick="openDetails('${esc(p.id)}')">التفاصيل والتقييمات</button></div></article>`;
 }
-
-function renderProducts(products){
-
-const grid=document.getElementById("productsGrid");
-
-if(!products.length){
-grid.innerHTML='<div class="empty">لا توجد منتجات مطابقة للبحث أو القسم حالياً.</div>';
-return;
+function renderProducts(list){document.getElementById("productsGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">لا توجد منتجات مطابقة حالياً.</div>'}
+function renderPopular(){const list=[...allProducts].sort((a,b)=>(Number(b.sold_count)||0)-(Number(a.sold_count)||0)).slice(0,4);document.getElementById("popularGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">لا توجد منتجات حالياً.</div>'}
+function renderRecent(){const list=recentIds.map(id=>allProducts.find(p=>String(p.id)===String(id))).filter(Boolean).slice(0,4);document.getElementById("recentGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">ستظهر هنا المنتجات التي شاهدتها.</div>'}
+function rememberView(id){recentIds=[String(id),...recentIds.filter(x=>String(x)!==String(id))].slice(0,8);saveJSON("glowcare_recent",recentIds);renderRecent()}
+function toggleFavorite(id){id=String(id);favorites.has(id)?favorites.delete(id):favorites.add(id);saveJSON("glowcare_favorites",[...favorites]);updateFavoritesCount();applyFilters();renderPopular();renderRecent()}
+function updateFavoritesCount(){document.getElementById("favCount").textContent=favorites.size}
+function showFavorites(){const list=allProducts.filter(p=>favorites.has(String(p.id)));document.getElementById("products").scrollIntoView();document.getElementById("productsGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">لم تضف أي منتج إلى المفضلة بعد.</div>';document.getElementById("resultCount").textContent="المفضلة"}
+async function openDetails(id){
+ const p=allProducts.find(x=>String(x.id)===String(id));if(!p)return;rememberView(id);
+ document.getElementById("detailContent").innerHTML=`<div class="drawer-head"><h2>${esc(p.name)}</h2><button class="close-btn" onclick="closeDetails()">×</button></div><div class="detail-layout" style="margin-top:18px"><div>${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}">`:`<div class="image-fallback" style="height:240px"><strong>GLOW CARE</strong></div>`}</div><div><div class="product-category">${esc(p.category||"منتجاتنا")}</div><p>${esc(p.description||"")}</p><p class="price">${money(priceOf(p))} $ ${oldPriceOf(p)?`<span class="old-price">${money(oldPriceOf(p))} $</span>`:""}</p><p class="muted">المتوفر: ${Number(p.stock)||0}</p><button class="add-btn" onclick="addToCart('${esc(p.id)}')">إضافة إلى السلة</button><button class="nav-btn" style="width:100%;margin-top:8px" onclick="openReview('${esc(p.id)}')">اكتب تقييماً</button></div></div><h3>تقييمات العملاء</h3><div id="productReviews" class="muted">جار تحميل التقييمات...</div>`;
+ document.getElementById("detailOverlay").classList.add("open");loadReviews(id);
 }
-
-grid.innerHTML=products.map(createProductCard).join("");
+function closeDetails(){document.getElementById("detailOverlay").classList.remove("open")}
+async function loadReviews(id){
+ const box=document.getElementById("productReviews");const {data,error}=await db.from("product_reviews").select("customer_name,rating,review,created_at").eq("product_id",id).eq("approved",true).order("created_at",{ascending:false}).limit(20);
+ if(error){box.textContent="تعذر تحميل التقييمات حالياً.";return}
+ box.innerHTML=data?.length?data.map(r=>`<div class="review-card"><div class="stars">${"★".repeat(Number(r.rating)||0)}${"☆".repeat(5-(Number(r.rating)||0))}</div><b>${esc(r.customer_name||"عميل")}</b><p>${esc(r.review||"")}</p></div>`).join(""):"لا توجد تقييمات منشورة لهذا المنتج بعد.";
 }
-
-/* السلة */
-function addToCart(id){
-
-const product=allProducts.find(p=>String(p.id)===String(id));
-if(!product)return;
-
-const stock=Number(product.stock)||0;
-
-if(stock<=0){
-showToast("هذا المنتج غير متوفر حالياً");
-return;
+function openReview(id){reviewProductId=id;selectedStars=5;document.getElementById("reviewProductName").textContent=allProducts.find(p=>String(p.id)===String(id))?.name||"";document.getElementById("reviewOverlay").classList.add("open");setStars(5)}
+function closeReview(){document.getElementById("reviewOverlay").classList.remove("open")}
+function setStars(n){selectedStars=n;document.querySelectorAll("#starPicker button").forEach((b,i)=>b.textContent=i<n?"★":"☆")}
+async function submitReview(){
+ const {error}=await db.from("product_reviews").insert({product_id:reviewProductId,customer_name:document.getElementById("reviewerName").value.trim()||"عميل",rating:selectedStars,review:document.getElementById("reviewText").value.trim()});
+ if(error){toast("تعذر إرسال التقييم. حاول لاحقاً.");console.error(error);return}
+ closeReview();toast("شكراً لك! أُرسل تقييمك للمراجعة.");if(document.getElementById("detailOverlay").classList.contains("open"))loadReviews(reviewProductId);
 }
-
-const existing=cart.find(item=>String(item.id)===String(id));
-
-if(existing){
-
-if(existing.quantity>=stock){
-showToast("لا توجد كمية إضافية متاحة");
-return;
-}
-
-existing.quantity++;
-
-}else{
-
-cart.push({
-id:product.id,
-name:product.name,
-price:Number(product.price),
-image_url:product.image_url,
-quantity:1
-});
-
-}
-
-saveCart();
-updateCartUI();
-showToast("تمت إضافة المنتج إلى السلة ❤️");
-}
-
+function addToCart(id){const p=allProducts.find(x=>String(x.id)===String(id));if(!p)return;const stock=Number(p.stock)||0;if(stock<=0)return toast("هذا المنتج غير متوفر");const item=cart.find(x=>String(x.id)===String(id));if(item){if(item.quantity>=stock)return toast("الكمية المتاحة لا تكفي");item.quantity++}else cart.push({id:p.id,name:p.name,price:priceOf(p),image_url:p.image_url,quantity:1});saveJSON("glowcare_cart",cart);updateCartUI();toast("تمت إضافة المنتج إلى السلة ❤️")}
+function subtotal(){return cart.reduce((s,i)=>s+Number(i.price)*i.quantity,0)}
+function discount(){if(!activeCoupon)return 0;return activeCoupon.type==="percent"?subtotal()*Number(activeCoupon.value)/100:Math.min(Number(activeCoupon.value),subtotal())}
 function updateCartUI(){
-
-const count=cart.reduce((sum,item)=>sum+item.quantity,0);
-document.getElementById("cartCount").textContent=count;
-
-const total=cart.reduce((sum,item)=>sum+(item.price*item.quantity),0);
-document.getElementById("cartTotal").textContent=formatPrice(total)+" $";
-
-const container=document.getElementById("cartItems");
-
-if(!cart.length){
-container.innerHTML='<div class="empty" style="margin-top:20px">السلة فارغة حالياً ❤️<br>اكتشف منتجاتنا وأضف ما يناسبك.</div>';
-return;
+ document.getElementById("cartCount").textContent=cart.reduce((s,i)=>s+i.quantity,0);
+ const sub=subtotal(),disc=discount(),total=Math.max(0,sub-disc);
+ document.getElementById("cartSubtotal").textContent=money(sub)+" $";document.getElementById("discountValue").textContent="-"+money(disc)+" $";document.getElementById("cartTotal").textContent=money(total)+" $";
+ const box=document.getElementById("cartItems");box.innerHTML=cart.length?cart.map(i=>`<div class="cart-item">${i.image_url?`<img src="${esc(i.image_url)}" alt="">`:'<div></div>'}<div><h4>${esc(i.name)}</h4><div class="item-price">${money(i.price)} $</div><div class="quantity"><button onclick="changeQuantity('${esc(i.id)}',-1)">−</button><span>${i.quantity}</span><button onclick="changeQuantity('${esc(i.id)}',1)">+</button><button class="remove-item" onclick="removeFromCart('${esc(i.id)}')">حذف</button></div></div></div>`).join(""):'<div class="empty" style="margin-top:20px">السلة فارغة حالياً ❤️</div>';
+ const remain=Math.max(0,FREE_SHIPPING_THRESHOLD-sub);document.getElementById("shippingText").textContent=FREE_SHIPPING_THRESHOLD<=0?"التوصيل المجاني غير مفعّل.":remain<=0?"مبروك! حصلت على التوصيل المجاني 🎉":`أضف ${money(remain)} $ للحصول على التوصيل المجاني`;document.getElementById("shippingProgress").style.width=FREE_SHIPPING_THRESHOLD>0?Math.min(100,sub/FREE_SHIPPING_THRESHOLD*100)+"%":"0%";
 }
-
-container.innerHTML=cart.map(item=>`
-<div class="cart-item">
-
-${item.image_url?`
-<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.name)}"
-onerror="this.style.display='none'">
-`:'<div style="background:#f3ece3;border-radius:9px"></div>'}
-
-<div>
-<h4>${escapeHTML(item.name)}</h4>
-<div class="item-price">${formatPrice(item.price)} $</div>
-
-<div class="quantity">
-<button onclick="changeQuantity('${escapeHTML(item.id)}',-1)">−</button>
-<span>${item.quantity}</span>
-<button onclick="changeQuantity('${escapeHTML(item.id)}',1)">+</button>
-<button class="remove-item" onclick="removeFromCart('${escapeHTML(item.id)}')">حذف</button>
-</div>
-
-</div>
-</div>
-`).join("");
+function changeQuantity(id,d){const i=cart.find(x=>String(x.id)===String(id)),p=allProducts.find(x=>String(x.id)===String(id));if(!i)return;const next=i.quantity+d;if(next<=0)return removeFromCart(id);if(!p||next>Number(p.stock))return toast("الكمية المطلوبة غير متوفرة");i.quantity=next;saveJSON("glowcare_cart",cart);updateCartUI()}
+function removeFromCart(id){cart=cart.filter(x=>String(x.id)!==String(id));saveJSON("glowcare_cart",cart);updateCartUI()}
+function clearCart(){if(!cart.length||!confirm("هل تريد إفراغ السلة؟"))return;cart=[];activeCoupon=null;saveJSON("glowcare_cart",cart);updateCartUI()}
+function openCart(){updateCartUI();document.getElementById("cartOverlay").classList.add("open")}function closeCart(){document.getElementById("cartOverlay").classList.remove("open")}function overlayClose(e){if(e.target.id==="cartOverlay")closeCart()}
+async function applyCoupon(){
+ const code=document.getElementById("couponInput").value.trim().toUpperCase(),msg=document.getElementById("couponMessage");if(!code){msg.textContent="أدخل كود الخصم أولاً.";return}
+ const {data,error}=await db.from("coupons").select("code,discount_type,discount_value,min_order,expires_at,active").eq("code",code).eq("active",true).maybeSingle();
+ if(error||!data){activeCoupon=null;msg.textContent="كود الخصم غير صحيح أو غير فعال.";updateCartUI();return}
+ if(data.expires_at&&new Date(data.expires_at)<new Date()){activeCoupon=null;msg.textContent="انتهت صلاحية الكوبون.";updateCartUI();return}
+ if(subtotal()<Number(data.min_order||0)){activeCoupon=null;msg.textContent=`الحد الأدنى لهذا الكوبون ${money(data.min_order)} $.`;updateCartUI();return}
+ activeCoupon={code:data.code,type:data.discount_type==="percent"?"percent":"fixed",value:Number(data.discount_value)};msg.textContent="تم تطبيق الكوبون بنجاح ❤️";updateCartUI();
 }
-
-function changeQuantity(id,change){
-
-const item=cart.find(p=>String(p.id)===String(id));
-if(!item)return;
-
-const product=allProducts.find(p=>String(p.id)===String(id));
-const stock=product?Number(product.stock)||0:0;
-const next=item.quantity+change;
-
-if(next<=0){
-removeFromCart(id);
-return;
-}
-
-if(next>stock){
-showToast("الكمية المطلوبة غير متوفرة");
-return;
-}
-
-item.quantity=next;
-saveCart();
-updateCartUI();
-}
-
-function removeFromCart(id){
-cart=cart.filter(item=>String(item.id)!==String(id));
-saveCart();
-updateCartUI();
-}
-
-function clearCart(){
-if(!cart.length)return;
-if(!confirm("هل تريد إفراغ السلة؟"))return;
-cart=[];
-saveCart();
-updateCartUI();
-}
-
-function openCart(){
-document.getElementById("cartOverlay").classList.add("open");
-}
-
-function closeCart(){
-document.getElementById("cartOverlay").classList.remove("open");
-}
-
-function overlayClose(event){
-if(event.target.id==="cartOverlay")closeCart();
-}
-
-/* إتمام الطلب */
-function openCheckout(){
-
-if(!cart.length){
-showToast("السلة فارغة");
-return;
-}
-
-closeCart();
-
-document.getElementById("checkoutMessage").textContent="";
-document.getElementById("checkoutOverlay").classList.add("open");
-}
-
-function closeCheckout(){
-document.getElementById("checkoutOverlay").classList.remove("open");
-}
-
-/* مراجعة المخزون الحالية */
-async function verifyCartStock(){
-
-const ids=cart.map(item=>item.id);
-
-const {data,error}=await db.from("products")
-.select("id,name,price,stock,active")
-.in("id",ids);
-
-if(error)throw error;
-
-for(const item of cart){
-
-const product=(data||[]).find(p=>String(p.id)===String(item.id));
-
-if(!product||!product.active){
-throw new Error("أحد المنتجات لم يعد متاحاً. حدّث السلة وحاول مجدداً.");
-}
-
-if(Number(product.stock)<item.quantity){
-throw new Error("الكمية المتاحة من "+product.name+" تغيرت. يرجى تعديل السلة.");
-}
-
-}
-
-return data;
-}
-
-/* حفظ الطلب وإرسال واتساب */
+function openCheckout(){if(!cart.length)return toast("السلة فارغة");closeCart();document.getElementById("checkoutMessage").textContent="";document.getElementById("checkoutOverlay").classList.add("open")}function closeCheckout(){document.getElementById("checkoutOverlay").classList.remove("open")}
 async function submitOrder(){
-
-const button=document.getElementById("confirmOrderBtn");
-const message=document.getElementById("checkoutMessage");
-
-const customerName=document.getElementById("customerName").value.trim();
-const customerPhone=document.getElementById("customerPhone").value.trim();
-const customerAddress=document.getElementById("customerAddress").value.trim();
-const notes=document.getElementById("customerNotes").value.trim();
-
-if(!customerName||!customerPhone||!customerAddress){
-message.textContent="يرجى تعبئة الاسم ورقم الهاتف والعنوان.";
-return;
+ const btn=document.getElementById("confirmOrderBtn"),msg=document.getElementById("checkoutMessage");const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),address=document.getElementById("customerAddress").value.trim(),notes=document.getElementById("customerNotes").value.trim();
+ if(!name||!phone||!address){msg.textContent="يرجى تعبئة الاسم ورقم الهاتف والعنوان.";return}if(!cart.length){msg.textContent="السلة فارغة.";return}
+ btn.disabled=true;btn.textContent="جارٍ تأكيد الطلب...";
+ try{
+  const ids=cart.map(i=>i.id),{data,error}=await db.from("products").select("id,name,price,sale_price,stock,active").in("id",ids);if(error)throw error;
+  for(const i of cart){const p=data.find(x=>String(x.id)===String(i.id));if(!p||!p.active||Number(p.stock)<i.quantity)throw new Error(`الكمية المتاحة من ${i.name} تغيرت. حدّث السلة.`)}
+  let rows=cart.map(i=>{const p=data.find(x=>String(x.id)===String(i.id));const unit=Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?Number(p.sale_price):Number(p.price);return {product_id:i.id,name:i.name,unit_price:unit,quantity:i.quantity,subtotal:unit*i.quantity}});
+  const sub=rows.reduce((s,i)=>s+i.subtotal,0),disc=discount(),total=Math.max(0,sub-disc);
+  const order={customer_name:name,customer_phone:phone,customer_address:address,items:rows,total,status:"new",notes:notes+(activeCoupon?` | Coupon: ${activeCoupon.code}`:"")};
+  const {error:insertError}=await db.from("orders").insert(order);if(insertError)throw insertError;
+  const textMsg=`مرحباً Glow Care ❤️\nأرغب بتأكيد طلبي:\n\nالاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${address}\n\nالمنتجات:\n${rows.map(i=>`- ${i.name} × ${i.quantity} = ${money(i.subtotal)} $`).join("\n")}\n\nالمجموع قبل الخصم: ${money(sub)} $\nالخصم: ${money(disc)} $\nالمجموع النهائي: ${money(total)} $\n\nملاحظات: ${notes||"لا يوجد"}\nشكراً لكم.`;
+  cart=[];activeCoupon=null;saveJSON("glowcare_cart",cart);updateCartUI();["customerName","customerPhone","customerAddress","customerNotes"].forEach(id=>document.getElementById(id).value="");closeCheckout();window.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(textMsg);
+ }catch(e){console.error(e);msg.textContent="تعذر إتمام الطلب: "+(e.message||"خطأ غير معروف")}finally{btn.disabled=false;btn.textContent="تأكيد الطلب وإرساله عبر واتساب"}
 }
-
-if(!cart.length){
-message.textContent="السلة فارغة.";
-return;
-}
-
-button.disabled=true;
-button.textContent="جار تأكيد الطلب...";
-message.textContent="";
-
-try{
-
-const currentProducts=await verifyCartStock();
-
-const orderItems=cart.map(item=>{
-
-const product=currentProducts.find(p=>String(p.id)===String(item.id));
-
-return {
-product_id:item.id,
-name:item.name,
-unit_price:Number(product.price),
-quantity:item.quantity,
-subtotal:Number(product.price)*item.quantity
-};
-
-});
-
-const total=orderItems.reduce((sum,item)=>sum+item.subtotal,0);
-
-const order={
-customer_name:customerName,
-customer_phone:customerPhone,
-customer_address:customerAddress,
-items:orderItems,
-total,
-status:"new",
-notes
-};
-
-const {error}=await db.from("orders").insert(order);
-
-if(error)throw error;
-
-const whatsappMessage=
-`مرحباً Glow Care ❤️
-أرغب بتأكيد طلبي:
-
-الاسم: ${customerName}
-الهاتف: ${customerPhone}
-العنوان: ${customerAddress}
-
-المنتجات:
-${orderItems.map(item=>`- ${item.name} × ${item.quantity} = ${formatPrice(item.subtotal)} $`).join("\n")}
-
-المجموع: ${formatPrice(total)} $
-
-ملاحظات: ${notes||"لا يوجد"}
-
-شكراً لكم.`;
-
-const whatsappURL=
-"https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(whatsappMessage);
-
-cart=[];
-saveCart();
-updateCartUI();
-
-document.getElementById("customerName").value="";
-document.getElementById("customerPhone").value="";
-document.getElementById("customerAddress").value="";
-document.getElementById("customerNotes").value="";
-
-closeCheckout();
-window.location.href=whatsappURL;
-
-}catch(error){
-
-message.textContent="تعذر إتمام الطلب: "+error.message;
-
-}finally{
-
-button.disabled=false;
-button.textContent="تأكيد الطلب وإرساله عبر واتساب";
-
-}
-}
-
-/* تشغيل المتجر */
-updateCartUI();
-loadProducts();
+updateCartUI();updateFavoritesCount();loadProducts();
 </script>
 </body>
 </html>
