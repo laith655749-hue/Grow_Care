@@ -9,7 +9,31 @@
 <title>Glow Care | Beauty & Care</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
+/* Glow Care - New Features */
+.product-tools{display:flex;gap:7px;margin:8px 0;flex-wrap:wrap}
+.tool-btn{border:1px solid var(--border);background:white;color:var(--brown);border-radius:9px;padding:8px 10px;font-size:12px}
+.favorite-btn{position:absolute;top:9px;left:9px;z-index:3;border:0;border-radius:50%;width:36px;height:36px;background:#fff;color:#b65b64;font-size:20px}
+.favorite-btn.active{background:#b65b64;color:white}
+.sale-badge{position:absolute;top:9px;right:9px;background:#a45b55;color:white;padding:6px 9px;border-radius:8px;font-size:11px;z-index:2}
+.old-price{text-decoration:line-through;color:#999;font-size:12px;margin-left:5px}
+.sort-wrap{display:flex;justify-content:center;margin:15px 0}
+.sort-wrap select{padding:11px 15px;border:1px solid var(--border);border-radius:20px;background:white;color:var(--brown)}
+.extra-modal{position:fixed;inset:0;background:#0008;z-index:200;display:none;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.extra-modal.open{display:flex}
+.extra-content{background:white;color:#40372f;width:min(480px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:20px}
+.extra-content img{width:100%;height:220px;object-fit:contain;background:#f8f4ef;border-radius:12px}
+.extra-content h2{font-size:20px}
+.extra-content p{line-height:1.8;color:#776a5e}
+.extra-close{float:left;border:0;background:#eee7df;border-radius:50%;width:34px;height:34px;font-size:20px}
+.review-stars{color:#b28a45;font-size:24px;letter-spacing:3px}
+.review-input{width:100%;padding:11px;margin:7px 0;border:1px solid var(--border);border-radius:9px}
+.review-item{border-bottom:1px solid var(--border);padding:10px 0}
+.recommend-title{text-align:center;color:var(--brown);margin:30px 0 15px}
+body.dark-mode{--bg:#171615;--cream:#292522;--white:#24211f;--text:#f2e9df;--muted:#b8aaa0;--border:#403831;--brown:#e8d6c5;--gold:#d5b58e;background:var(--bg);color:var(--text)}
+body.dark-mode header,body.dark-mode .cart-drawer,body.dark-mode .checkout-modal,body.dark-mode .extra-content{background:#24211f;color:#f2e9df}
+body.dark-mode .product-card,body.dark-mode .feature,body.dark-mode .delivery-card,body.dark-mode .about-card,body.dark-mode .review-note,body.dark-mode .faq-item{background:#24211f;color:#f2e9df}
+body.dark-mode .product-info h3,body.dark-mode .section-head h2,body.dark-mode .about-card h2,body.dark-mode .drawer-head h2{color:#e8d6c5}
+body.dark-mode .nav-btn,body.dark-mode .tool-btn,body.dark-mode .sort-wrap select{background:#302b27;color:#f2e9df}<style>
 :root{
 --bg:#faf7f2;--cream:#f3ece3;--white:#fff;
 --pink:#ead6d3;--gold:#a18465;--brown:#57483b;
@@ -273,6 +297,21 @@ footer p{font-size:13px;color:#e5d9cd;line-height:1.8}
 
 <div class="categories" id="categories"></div>
 
+<div class="sort-wrap">
+<select id="sortProducts" onchange="applyFilters()">
+<option value="newest">الأحدث أولاً</option>
+<option value="priceLow">السعر: من الأقل للأعلى</option>
+<option value="priceHigh">السعر: من الأعلى للأقل</option>
+<option value="name">الاسم</option>
+<option value="discount">أكبر تخفيض</option>
+</select>
+</div>
+
+<div style="text-align:center;margin:12px">
+<button class="tool-btn" onclick="showFavorites()">❤️ عرض المفضلة</button>
+<button class="tool-btn" onclick="toggleDarkMode()">🌙 الوضع الليلي</button>
+</div>
+
 <div class="products-grid" id="productsGrid">
 <div class="empty">جار تحميل المنتجات...</div>
 </div>
@@ -382,6 +421,37 @@ GLOW CARE
 
 <div class="toast" id="toast"></div>
 
+<div class="extra-modal" id="productModal">
+<div class="extra-content">
+<button class="extra-close" onclick="closeProductDetails()">×</button>
+<div id="productDetails"></div>
+</div>
+</div>
+
+<div class="extra-modal" id="reviewModal">
+<div class="extra-content">
+<button class="extra-close" onclick="closeReviewModal()">×</button>
+<h2>⭐ تقييم المنتج</h2>
+<div id="reviewProductName"></div>
+<select id="reviewRating" class="review-input">
+<option value="5">⭐⭐⭐⭐⭐ ممتاز</option>
+<option value="4">⭐⭐⭐⭐ جيد جداً</option>
+<option value="3">⭐⭐⭐ جيد</option>
+<option value="2">⭐⭐ سيئ</option>
+<option value="1">⭐ سيئ جداً</option>
+</select>
+<input id="reviewName" class="review-input" placeholder="اسمك">
+<textarea id="reviewText" class="review-input" placeholder="اكتب تجربتك مع المنتج"></textarea>
+<button class="checkout-btn" onclick="saveReview()">إرسال التقييم</button>
+<div id="reviewList"></div>
+</div>
+</div>
+
+<section class="container section" id="recommendations">
+<h2 class="recommend-title">✨ منتجات قد تعجبك</h2>
+<div class="products-grid" id="recommendedGrid"></div>
+</section>
+
 <script>
 const SUPABASE_URL="https://mhhflkwxjsfenqymjwzg.supabase.co";
 const SUPABASE_KEY="sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
@@ -393,6 +463,9 @@ let allProducts=[];
 let selectedCategory="all";
 let cart=loadCart();
 
+let favoriteProducts=JSON.parse(localStorage.getItem("glowcare_favorites")||"[]");
+let showingFavorites=false;
+let selectedReviewProduct=null;
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -523,28 +596,25 @@ applyFilters();
 /* البحث والتصفية */
 function applyFilters(){
 
-const searchInput=document.getElementById("searchInput");
-const query=String(searchInput?.value||"").trim().toLowerCase();
+const query=String(document.getElementById("searchInput")?.value||"").trim().toLowerCase();
 const selected=normalizeCategory(selectedCategory);
 
-const filtered=allProducts.filter(product=>{
-
-const productCategory=normalizeCategory(product.category);
-
-const matchesCategory=
-selected==="all"||productCategory===selected;
-
-const searchText=[
-product.name,
-product.description,
-product.category
-].map(value=>String(value||"").toLowerCase()).join(" ");
-
-const matchesSearch=searchText.includes(query);
-
-return matchesCategory&&matchesSearch;
-
+let filtered=allProducts.filter(product=>{
+const matchesCategory=selected==="all"||normalizeCategory(product.category)===selected;
+const searchText=[product.name,product.description,product.category].join(" ").toLowerCase();
+return matchesCategory&&searchText.includes(query);
 });
+
+if(showingFavorites){
+filtered=filtered.filter(p=>favoriteProducts.includes(String(p.id)));
+}
+
+const sort=document.getElementById("sortProducts")?.value||"newest";
+
+if(sort==="priceLow")filtered.sort((a,b)=>Number(a.price)-Number(b.price));
+if(sort==="priceHigh")filtered.sort((a,b)=>Number(b.price)-Number(a.price));
+if(sort==="name")filtered.sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
+if(sort==="discount")filtered.sort((a,b)=>discountPercent(b)-discountPercent(a));
 
 updateActiveCategory();
 renderProducts(filtered);
@@ -556,37 +626,39 @@ function createProductCard(product){
 const stock=Number(product.stock)||0;
 const available=stock>0;
 const image=String(product.image_url||"").trim();
+const discount=discountPercent(product);
+const price=discount?Number(product.sale_price):Number(product.price);
+const favorite=favoriteProducts.includes(String(product.id));
 
 return `
 <article class="product-card">
 <div class="product-image">
-
-${image?`
-<img
-src="${escapeHTML(image)}"
-alt="${escapeHTML(product.name)}"
-loading="lazy"
-onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
->
-`:''}
-
-<div class="image-fallback" style="${image?'':'display:flex'}">
-<strong>GLOW CARE</strong>
-<small>BEAUTY & CARE</small>
+${discount?`<span class="sale-badge">خصم ${discount}%</span>`:""}
+<button class="favorite-btn ${favorite?"active":""}"
+onclick="toggleFavorite('${escapeHTML(product.id)}')">
+${favorite?"♥":"♡"}
+</button>
+${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:""}
+<div class="image-fallback" style="${image?"":"display:flex"}">
+<strong>GLOW CARE</strong><small>BEAUTY & CARE</small>
 </div>
-
 </div>
-
 <div class="product-info">
 <div class="product-category">${escapeHTML(product.category||"منتجاتنا")}</div>
 <h3>${escapeHTML(product.name)}</h3>
 <div class="product-description">${escapeHTML(product.description||"اكتشف هذا المنتج من Glow Care.")}</div>
-
 <div class="product-bottom">
-<span class="price">${formatPrice(product.price)} $</span>
+<span class="price">
+${formatPrice(price)} $
+${discount?`<span class="old-price">${formatPrice(product.price)} $</span>`:""}
+</span>
 <span class="stock-label ${available?"":"out"}">${available?"متوفر":"غير متوفر"}</span>
 </div>
-
+<div class="product-tools">
+<button class="tool-btn" onclick="openProductDetails('${escapeHTML(product.id)}')">التفاصيل</button>
+<button class="tool-btn" onclick="shareProduct('${escapeHTML(product.id)}')">مشاركة</button>
+<button class="tool-btn" onclick="openReviewModal('${escapeHTML(product.id)}')">⭐ تقييم</button>
+</div>
 <button class="add-btn" ${available?"":"disabled"}
 onclick="addToCart('${escapeHTML(product.id)}')">
 ${available?"إضافة إلى السلة":"نفد المخزون"}
@@ -606,7 +678,120 @@ return;
 
 grid.innerHTML=products.map(createProductCard).join("");
 }
+function discountPercent(product){
+const old=Number(product.price)||0;
+const sale=Number(product.sale_price)||0;
+return sale>0&&sale<old?Math.round((old-sale)/old*100):0;
+}
 
+function toggleFavorite(id){
+id=String(id);
+favoriteProducts=favoriteProducts.includes(id)
+?favoriteProducts.filter(x=>x!==id)
+:[...favoriteProducts,id];
+localStorage.setItem("glowcare_favorites",JSON.stringify(favoriteProducts));
+applyFilters();
+showToast("تم تحديث المفضلة ❤️");
+}
+
+function showFavorites(){
+showingFavorites=!showingFavorites;
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
+applyFilters();
+renderRecommendations();
+showToast(showingFavorites?"عرض المنتجات المفضلة":"عرض جميع المنتجات");
+}
+
+function openProductDetails(id){
+const p=allProducts.find(x=>String(x.id)===String(id));
+if(!p)return;
+
+const discount=discountPercent(p);
+document.getElementById("productDetails").innerHTML=`
+<img src="${escapeHTML(p.image_url||"")}" alt="${escapeHTML(p.name)}">
+<h2>${escapeHTML(p.name)}</h2>
+<p>${escapeHTML(p.description||"")}</p>
+<p>التصنيف: ${escapeHTML(p.category||"منتجاتنا")}</p>
+<p>السعر: ${formatPrice(p.sale_price>0&&p.sale_price<p.price?p.sale_price:p.price)} $</p>
+${discount?`<p>خصم ${discount}%</p>`:""}
+<p>المتوفر: ${Number(p.stock)||0}</p>
+<button class="checkout-btn" onclick="addToCart('${escapeHTML(p.id)}')">إضافة للسلة</button>
+<button class="tool-btn" onclick="shareProduct('${escapeHTML(p.id)}')">مشاركة المنتج</button>
+<button class="tool-btn" onclick="openReviewModal('${escapeHTML(p.id)}')">تقييم المنتج ⭐</button>`;
+document.getElementById("productModal").classList.add("open");
+}
+
+function closeProductDetails(){
+document.getElementById("productModal").classList.remove("open");
+}
+
+function shareProduct(id){
+const p=allProducts.find(x=>String(x.id)===String(id));
+if(!p)return;
+const url=location.href.split("#")[0]+"#products";
+const text=`شاهد ${p.name} من متجر Glow Care`;
+if(navigator.share){
+navigator.share({title:p.name,text,url}).catch(()=>{});
+}else{
+navigator.clipboard.writeText(text+" "+url)
+.then(()=>showToast("تم نسخ رابط المشاركة"));
+}
+}
+
+function toggleDarkMode(){
+document.body.classList.toggle("dark-mode");
+localStorage.setItem("glowcare_dark",document.body.classList.contains("dark-mode")?"1":"0");
+}
+
+function openReviewModal(id){
+selectedReviewProduct=String(id);
+const p=allProducts.find(x=>String(x.id)===selectedReviewProduct);
+if(!p)return;
+document.getElementById("reviewProductName").textContent=p.name;
+renderReviews();
+document.getElementById("reviewModal").classList.add("open");
+}
+
+function closeReviewModal(){
+document.getElementById("reviewModal").classList.remove("open");
+}
+
+function getReviews(){
+try{return JSON.parse(localStorage.getItem("glowcare_reviews")||"{}");}
+catch{return {};}
+}
+
+function renderReviews(){
+const reviews=getReviews()[selectedReviewProduct]||[];
+document.getElementById("reviewList").innerHTML=reviews.map(r=>`
+<div class="review-item">
+<strong>${escapeHTML(r.name)}</strong>
+<div class="review-stars">${"★".repeat(r.rating)}</div>
+<p>${escapeHTML(r.text)}</p>
+</div>`).join("")||"<p>لا توجد تقييمات بعد.</p>";
+}
+
+function saveReview(){
+const name=document.getElementById("reviewName").value.trim();
+const text=document.getElementById("reviewText").value.trim();
+const rating=Number(document.getElementById("reviewRating").value);
+if(!name||!text){showToast("يرجى كتابة الاسم والتقييم");return;}
+const reviews=getReviews();
+reviews[selectedReviewProduct]=reviews[selectedReviewProduct]||[];
+reviews[selectedReviewProduct].push({name,text,rating});
+localStorage.setItem("glowcare_reviews",JSON.stringify(reviews));
+document.getElementById("reviewName").value="";
+document.getElementById("reviewText").value="";
+renderReviews();
+showToast("شكراً لمشاركتك رأيك ❤️");
+}
+
+function renderRecommendations(){
+const grid=document.getElementById("recommendedGrid");
+if(!grid)return;
+const suggested=allProducts.filter(p=>Number(p.stock)>0).slice(0,4);
+grid.innerHTML=suggested.map(createProductCard).join("");
+}
 /* السلة */
 function addToCart(id){
 
@@ -888,6 +1073,9 @@ button.textContent="تأكيد الطلب وإرساله عبر واتساب";
 
 /* تشغيل المتجر */
 updateCartUI();
+if(localStorage.getItem("glowcare_dark")==="1"){
+document.body.classList.add("dark-mode");
+}
 loadProducts();
 </script>
 </body>
