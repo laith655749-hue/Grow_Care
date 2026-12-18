@@ -5,109 +5,196 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glow Care | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f3ed;color:#51483e;font-family:Arial,sans-serif}
-header{background:#fff;padding:22px;text-align:center;border-bottom:1px solid #eee}
-header h2{margin:0;color:#a58a6a;letter-spacing:2px}
-header p{margin:7px 0 0;color:#968b7c}
-main{max-width:850px;margin:25px auto;padding:15px}
-.card{background:#fff;border-radius:17px;padding:20px;margin-bottom:18px;box-shadow:0 3px 15px #00000008}
-h3{margin-top:0;color:#9b8062}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;font-size:15px}
-input{border:1px solid #e5ddd2;background:#fff}
-button{border:0;background:#b69b7b;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#eae1d5;color:#625342}
-.stat{display:inline-block;background:#f8f4ee;padding:15px;border-radius:12px;margin:4px}
-.hidden{display:none}
-.product{padding:12px;border-bottom:1px solid #eee}
-small{color:#928675}
+body{margin:0;background:#f8f6f1;color:#39352f;font-family:Arial,sans-serif;padding:20px}
+header{background:#fff;padding:22px;border-radius:16px;margin-bottom:20px}
+h1{margin:0;color:#a58b70}
+h2{font-size:19px}
+.card{background:white;padding:20px;border-radius:16px;margin-bottom:18px}
+input,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #e5ded3;border-radius:9px;font-size:15px}
+button{border:0;padding:12px 17px;border-radius:9px;cursor:pointer;background:#a58b70;color:white;margin:4px}
+.delete{background:#b64d4d}
+.edit{background:#687d70}
+.product{border-bottom:1px solid #eee;padding:15px 0}
+small{color:#888}
+.status{color:#65836b}
 </style>
 </head>
 <body>
+
 <header>
-<h2>GLOW CARE</h2>
+<h1>Glow Care</h1>
 <p>لوحة إدارة المتجر</p>
 </header>
-<main>
-<section id="login" class="card">
-<h3>تسجيل الدخول</h3>
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول</button>
-</section>
-
-<section id="dashboard" class="hidden">
-<div class="card">
-<h3>الرئيسية</h3>
-<div class="stat">المنتجات: <b id="count">0</b></div>
-<div class="stat">المبيعات: <b>0</b></div>
-</div>
 
 <div class="card">
-<h3>إضافة منتج</h3>
+<h2>إضافة / تعديل منتج</h2>
+
 <input id="name" placeholder="اسم المنتج">
+<textarea id="description" placeholder="وصف المنتج"></textarea>
 <input id="price" type="number" placeholder="السعر">
-<input id="stock" type="number" placeholder="الكمية">
-<input id="image" placeholder="رابط صورة المنتج">
-<button onclick="addProduct()">إضافة المنتج</button>
+<input id="category" placeholder="التصنيف">
+<input id="image_url" placeholder="رابط صورة المنتج">
+<input id="stock" type="number" placeholder="الكمية بالمخزون">
+
+<label>
+<input id="active" type="checkbox" checked style="width:auto">
+ المنتج فعال
+</label>
+
+<button onclick="saveProduct()">حفظ المنتج</button>
+<button onclick="clearForm()">إلغاء التعديل</button>
+<p id="message"></p>
 </div>
 
 <div class="card">
-<h3>المنتجات</h3>
-<div id="products">لا توجد منتجات بعد</div>
+<h2>المنتجات الموجودة</h2>
+<div id="products">جاري تحميل المنتجات...</div>
 </div>
-
-<div class="card">
-<h3>الطلبات</h3>
-<p>سيتم ربط الطلبات بقاعدة البيانات في الخطوة القادمة.</p>
-</div>
-
-<button class="secondary" onclick="logout()">تسجيل الخروج</button>
-</section>
-</main>
 
 <script>
-let products=JSON.parse(localStorage.getItem("glowProducts")||"[]");
+const SUPABASE_URL = "https://mhhflkwxjsfenqymjwzg.supabase.co";
 
-function login(){
- if(document.getElementById("password").value==="Glow2026"){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  render();
- }else alert("كلمة المرور غير صحيحة");
+const SUPABASE_KEY = "sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let editingId = null;
+
+async function loadProducts(){
+  const box = document.getElementById("products");
+  box.textContent = "جاري التحميل...";
+
+  const {data,error} = await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  box.innerHTML = "";
+
+  if(!data.length){
+    box.textContent = "لا توجد منتجات حالياً";
+    return;
+  }
+
+  data.forEach(p=>{
+    const item = document.createElement("div");
+    item.className = "product";
+
+    const title = document.createElement("strong");
+    title.textContent = p.name;
+
+    const details = document.createElement("p");
+    details.textContent = "السعر: " + p.price + " | المخزون: " + p.stock;
+
+    const status = document.createElement("small");
+    status.textContent = p.active ? "فعال" : "غير فعال";
+    status.className = "status";
+
+    const edit = document.createElement("button");
+    edit.textContent = "تعديل";
+    edit.className = "edit";
+    edit.onclick = ()=>editProduct(p);
+
+    const del = document.createElement("button");
+    del.textContent = "حذف";
+    del.className = "delete";
+    del.onclick = ()=>deleteProduct(p.id);
+
+    item.append(title,details,status,document.createElement("br"),edit,del);
+    box.appendChild(item);
+  });
 }
-function logout(){
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
+
+async function saveProduct(){
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+
+  if(!name || !document.getElementById("price").value){
+    alert("يرجى إدخال اسم المنتج والسعر");
+    return;
+  }
+
+  const product = {
+    name,
+    description: document.getElementById("description").value,
+    price,
+    category: document.getElementById("category").value,
+    image_url: document.getElementById("image_url").value,
+    stock: Number(document.getElementById("stock").value || 0),
+    active: document.getElementById("active").checked
+  };
+
+  const message = document.getElementById("message");
+  message.textContent = "جاري الحفظ...";
+
+  let result;
+
+  if(editingId){
+    result = await db.from("products")
+      .update(product).eq("id",editingId);
+  }else{
+    result = await db.from("products").insert([product]);
+  }
+
+  if(result.error){
+    message.textContent = "خطأ: " + result.error.message;
+    return;
+  }
+
+  message.textContent = "تم الحفظ بنجاح";
+  clearForm();
+  loadProducts();
 }
-function addProduct(){
- let name=document.getElementById("name").value.trim();
- let price=document.getElementById("price").value;
- let stock=document.getElementById("stock").value;
- let image=document.getElementById("image").value;
- if(!name||!price)return alert("أدخل اسم المنتج والسعر");
- products.push({name,price,stock,image});
- localStorage.setItem("glowProducts",JSON.stringify(products));
- ["name","price","stock","image"].forEach(id=>document.getElementById(id).value="");
- render();
+
+function editProduct(p){
+  editingId = p.id;
+  document.getElementById("name").value = p.name || "";
+  document.getElementById("description").value = p.description || "";
+  document.getElementById("price").value = p.price || "";
+  document.getElementById("category").value = p.category || "";
+  document.getElementById("image_url").value = p.image_url || "";
+  document.getElementById("stock").value = p.stock || 0;
+  document.getElementById("active").checked = p.active;
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-function removeProduct(i){
- products.splice(i,1);
- localStorage.setItem("glowProducts",JSON.stringify(products));
- render();
+
+function clearForm(){
+  editingId = null;
+  document.getElementById("name").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("category").value = "";
+  document.getElementById("image_url").value = "";
+  document.getElementById("stock").value = "";
+  document.getElementById("active").checked = true;
 }
-function render(){
- document.getElementById("count").textContent=products.length;
- document.getElementById("products").innerHTML=products.length?products.map((p,i)=>`
- <div class="product">
- <b>${escapeHTML(p.name)}</b><br>
- <small>${escapeHTML(p.price)} — الكمية: ${escapeHTML(p.stock||"0")}</small>
- <button class="secondary" onclick="removeProduct(${i})">حذف</button>
- </div>`).join(""):"لا توجد منتجات بعد";
+
+async function deleteProduct(id){
+  if(!confirm("هل أنت متأكد من حذف المنتج؟")) return;
+
+  const {error} = await db.from("products").delete().eq("id",id);
+
+  if(error){
+    alert("خطأ: " + error.message);
+    return;
+  }
+
+  alert("تم حذف المنتج");
+  loadProducts();
 }
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+
+loadProducts();
 </script>
 </body>
 </html>
