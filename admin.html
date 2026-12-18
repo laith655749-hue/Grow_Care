@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow Care | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ed;color:#51483e;font-family:Arial,sans-serif}
+header{background:#fff;padding:22px;text-align:center;border-bottom:1px solid #eee}
+header h2{margin:0;color:#a58a6a;letter-spacing:2px}
+header p{margin:7px 0 0;color:#968b7c}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:#fff;border-radius:17px;padding:20px;margin-bottom:18px;box-shadow:0 3px 15px #00000008}
+h3{margin-top:0;color:#9b8062}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;font-size:15px}
+input{border:1px solid #e5ddd2;background:#fff}
+button{border:0;background:#b69b7b;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#eae1d5;color:#625342}
+.stat{display:inline-block;background:#f8f4ee;padding:15px;border-radius:12px;margin:4px}
+.hidden{display:none}
+.product{padding:12px;border-bottom:1px solid #eee}
+small{color:#928675}
+</style>
+</head>
+<body>
+<header>
+<h2>GLOW CARE</h2>
+<p>لوحة إدارة المتجر</p>
+</header>
+<main>
+<section id="login" class="card">
+<h3>تسجيل الدخول</h3>
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h3>الرئيسية</h3>
+<div class="stat">المنتجات: <b id="count">0</b></div>
+<div class="stat">المبيعات: <b>0</b></div>
+</div>
+
+<div class="card">
+<h3>إضافة منتج</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر">
+<input id="stock" type="number" placeholder="الكمية">
+<input id="image" placeholder="رابط صورة المنتج">
+<button onclick="addProduct()">إضافة المنتج</button>
+</div>
+
+<div class="card">
+<h3>المنتجات</h3>
+<div id="products">لا توجد منتجات بعد</div>
+</div>
+
+<div class="card">
+<h3>الطلبات</h3>
+<p>سيتم ربط الطلبات بقاعدة البيانات في الخطوة القادمة.</p>
+</div>
+
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</section>
+</main>
+
+<script>
+let products=JSON.parse(localStorage.getItem("glowProducts")||"[]");
+
+function login(){
+ if(document.getElementById("password").value==="Glow2026"){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  render();
+ }else alert("كلمة المرور غير صحيحة");
+}
+function logout(){
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+function addProduct(){
+ let name=document.getElementById("name").value.trim();
+ let price=document.getElementById("price").value;
+ let stock=document.getElementById("stock").value;
+ let image=document.getElementById("image").value;
+ if(!name||!price)return alert("أدخل اسم المنتج والسعر");
+ products.push({name,price,stock,image});
+ localStorage.setItem("glowProducts",JSON.stringify(products));
+ ["name","price","stock","image"].forEach(id=>document.getElementById(id).value="");
+ render();
+}
+function removeProduct(i){
+ products.splice(i,1);
+ localStorage.setItem("glowProducts",JSON.stringify(products));
+ render();
+}
+function render(){
+ document.getElementById("count").textContent=products.length;
+ document.getElementById("products").innerHTML=products.length?products.map((p,i)=>`
+ <div class="product">
+ <b>${escapeHTML(p.name)}</b><br>
+ <small>${escapeHTML(p.price)} — الكمية: ${escapeHTML(p.stock||"0")}</small>
+ <button class="secondary" onclick="removeProduct(${i})">حذف</button>
+ </div>`).join(""):"لا توجد منتجات بعد";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
