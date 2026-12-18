@@ -30,6 +30,13 @@
 .review-item{border-bottom:1px solid var(--border);padding:10px 0}
 .recommend-title{text-align:center;color:var(--brown);margin:30px 0 15px}
 
+/* Product rating */
+.product-rating{display:flex;align-items:center;gap:5px;margin:7px 0 10px;flex-wrap:wrap}
+.product-rating .rating-stars{color:#b28a45;font-size:15px;letter-spacing:1px}
+.product-rating .rating-number{font-size:12px;color:var(--brown);font-weight:bold}
+.product-rating .rating-count{font-size:11px;color:var(--muted)}
+.review-pending{font-size:12px;color:#a18465;text-align:center;margin-top:10px;line-height:1.8}
+
 body.dark-mode{
 --bg:#171615;--cream:#292522;--white:#24211f;
 --text:#f2e9df;--muted:#b8aaa0;--border:#403831;
@@ -504,6 +511,9 @@ let favoriteProducts=JSON.parse(localStorage.getItem("glowcare_favorites")||"[]"
 let showingFavorites=false;
 let selectedReviewProduct=null;
 
+/* إحصائيات تقييمات المنتجات */
+let productReviewStats={};
+
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -543,6 +553,77 @@ toast.classList.add("show");
 setTimeout(()=>toast.classList.remove("show"),2300);
 }
 
+/* تحميل إحصائيات التقييمات المقبولة من Supabase */
+async function loadReviewStats(){
+
+productReviewStats={};
+
+try{
+
+const {data,error}=await db
+.from("product_reviews")
+.select("product_id,rating")
+.eq("approved",true)
+.eq("status","approved");
+
+if(error)throw error;
+
+(data||[]).forEach(review=>{
+
+const id=String(review.product_id);
+
+if(!productReviewStats[id]){
+productReviewStats[id]={
+count:0,
+total:0,
+average:0
+};
+}
+
+productReviewStats[id].count++;
+productReviewStats[id].total+=Number(review.rating)||0;
+
+});
+
+Object.keys(productReviewStats).forEach(id=>{
+
+const stats=productReviewStats[id];
+stats.average=stats.count?stats.total/stats.count:0;
+
+});
+
+}catch(error){
+
+console.error("Review statistics error:",error);
+
+}
+
+}
+
+/* عرض ملخص تقييم المنتج */
+function renderProductRating(productId){
+
+const stats=productReviewStats[String(productId)];
+
+if(!stats||!stats.count){
+return `
+<div class="product-rating">
+<span class="rating-stars">☆☆☆☆☆</span>
+<span class="rating-count">لا توجد تقييمات بعد</span>
+</div>`;
+}
+
+const rounded=Math.round(stats.average);
+
+return `
+<div class="product-rating">
+<span class="rating-stars">${"★".repeat(rounded)}${"☆".repeat(5-rounded)}</span>
+<span class="rating-number">${stats.average.toFixed(1)}</span>
+<span class="rating-count">(${stats.count} تقييم)</span>
+</div>`;
+
+}
+
 /* تحميل المنتجات */
 async function loadProducts(){
 
@@ -559,6 +640,8 @@ const {data,error}=await db.from("products")
 if(error)throw error;
 
 allProducts=data||[];
+
+await loadReviewStats();
 
 renderCategories();
 applyFilters();
@@ -692,6 +775,7 @@ ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loadi
 <div class="product-info">
 <div class="product-category">${escapeHTML(product.category||"منتجاتنا")}</div>
 <h3>${escapeHTML(product.name)}</h3>
+${renderProductRating(product.id)}
 <div class="product-description">${escapeHTML(product.description||"اكتشف هذا المنتج من Glow Care.")}</div>
 <div class="product-bottom">
 <span class="price">
@@ -763,6 +847,7 @@ const image=String(p.image_url||"").trim();
 document.getElementById("productDetails").innerHTML=`
 ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`:""}
 <h2>${escapeHTML(p.name)}</h2>
+${renderProductRating(p.id)}
 <p>${escapeHTML(p.description||"")}</p>
 <p>التصنيف: ${escapeHTML(p.category||"منتجاتنا")}</p>
 <p>السعر: ${formatPrice(getProductPrice(p))} $</p>
@@ -805,8 +890,10 @@ document.body.classList.toggle("dark-mode");
 localStorage.setItem("glowcare_dark",document.body.classList.contains("dark-mode")?"1":"0");
 }
 
-/* التقييمات */
-function openReviewModal(id){
+/* التقييمات المرتبطة بـ Supabase */
+
+/* فتح نافذة التقييم */
+async function openReviewModal(id){
 
 selectedReviewProduct=String(id);
 
@@ -814,55 +901,116 @@ const p=allProducts.find(x=>String(x.id)===selectedReviewProduct);
 if(!p)return;
 
 document.getElementById("reviewProductName").textContent=p.name;
-renderReviews();
+document.getElementById("reviewList").innerHTML='<p>جار تحميل التقييمات...</p>';
 document.getElementById("reviewModal").classList.add("open");
+
+await renderReviews();
+
 }
 
 function closeReviewModal(){
 document.getElementById("reviewModal").classList.remove("open");
 }
 
-function getReviews(){
-try{return JSON.parse(localStorage.getItem("glowcare_reviews")||"{}");}
-catch{return {};}
-}
+/* عرض التقييمات المقبولة فقط */
+async function renderReviews(){
 
-function renderReviews(){
+if(!selectedReviewProduct)return;
 
-const reviews=getReviews()[selectedReviewProduct]||[];
+const list=document.getElementById("reviewList");
+list.innerHTML='<p>جار تحميل التقييمات...</p>';
 
-document.getElementById("reviewList").innerHTML=reviews.map(r=>`
+try{
+
+const {data,error}=await db
+.from("product_reviews")
+.select("customer_name,rating,review,created_at")
+.eq("product_id",selectedReviewProduct)
+.eq("approved",true)
+.eq("status","approved")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+const reviews=data||[];
+
+list.innerHTML=reviews.map(r=>`
+
 <div class="review-item">
-<strong>${escapeHTML(r.name)}</strong>
-<div class="review-stars">${"★".repeat(r.rating)}</div>
-<p>${escapeHTML(r.text)}</p>
-</div>`).join("")||"<p>لا توجد تقييمات بعد.</p>";
+<strong>${escapeHTML(r.customer_name||"عميل")}</strong>
+<div class="review-stars">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}${"☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0)))}</div>
+<p>${escapeHTML(r.review||"")}</p>
+</div>
+
+`).join("")||"<p>لا توجد تقييمات منشورة لهذا المنتج حتى الآن.</p>";
+
+}catch(error){
+
+console.error("Reviews loading error:",error);
+list.innerHTML="<p>تعذر تحميل التقييمات حالياً.</p>";
+
 }
 
-function saveReview(){
+}
+
+/* إرسال تقييم جديد للمراجعة */
+async function saveReview(){
 
 const name=document.getElementById("reviewName").value.trim();
-const text=document.getElementById("reviewText").value.trim();
+const reviewText=document.getElementById("reviewText").value.trim();
 const rating=Number(document.getElementById("reviewRating").value);
 
-if(!name||!text){
+if(!name||!reviewText){
 showToast("يرجى كتابة الاسم والتقييم");
 return;
 }
 
 if(!selectedReviewProduct)return;
 
-const reviews=getReviews();
-reviews[selectedReviewProduct]=reviews[selectedReviewProduct]||[];
-reviews[selectedReviewProduct].push({name,text,rating});
+if(rating<1||rating>5){
+showToast("يرجى اختيار تقييم صحيح");
+return;
+}
 
-localStorage.setItem("glowcare_reviews",JSON.stringify(reviews));
+const button=document.querySelector("#reviewModal .checkout-btn");
+button.disabled=true;
+button.textContent="جار إرسال التقييم...";
+
+try{
+
+const {error}=await db
+.from("product_reviews")
+.insert({
+product_id:selectedReviewProduct,
+customer_name:name,
+rating:rating,
+review:reviewText,
+approved:false,
+status:"pending"
+});
+
+if(error)throw error;
 
 document.getElementById("reviewName").value="";
 document.getElementById("reviewText").value="";
+document.getElementById("reviewRating").value="5";
 
-renderReviews();
-showToast("شكراً لمشاركتك رأيك ❤️");
+showToast("شكراً لك ❤️ تم إرسال تقييمك وهو بانتظار المراجعة.");
+
+await renderReviews();
+
+}catch(error){
+
+console.error("Review submission error:",error);
+showToast("تعذر إرسال التقييم: "+(error.message||"حدث خطأ"));
+
+}finally{
+
+button.disabled=false;
+button.textContent="إرسال التقييم";
+
+}
+
 }
 
 /* المنتجات المقترحة */
