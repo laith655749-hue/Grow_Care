@@ -7,66 +7,23 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f7f4ef;
-  color:#352f29;
-}
-header{
-  background:#fff;
-  padding:22px 16px;
-  text-align:center;
-  border-bottom:1px solid #eee5da;
-}
-header h1{
-  margin:0;
-  color:#94785c;
-  letter-spacing:2px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f4ef;color:#352f29}
+header{background:white;padding:22px 16px;text-align:center;border-bottom:1px solid #eee5da}
+header h1{margin:0;color:#94785c;letter-spacing:2px}
 header p{margin:7px 0 0;color:#8c8176}
 .container{max-width:850px;margin:25px auto;padding:0 14px}
-.panel{
-  background:white;
-  border-radius:16px;
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 4px 20px #00000008;
-}
+.panel{background:white;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 20px #00000008}
 h2{font-size:19px;margin-top:0}
-input,button,select{
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  border-radius:9px;
-  border:1px solid #e5ddd3;
-  font-size:15px;
-}
-button{
-  background:#94785c;
-  color:white;
-  border:0;
-  cursor:pointer;
-  font-weight:bold;
-}
+input,button,select{width:100%;padding:13px;margin-top:10px;border-radius:9px;border:1px solid #e5ddd3;font-size:15px}
+button{background:#94785c;color:white;border:0;cursor:pointer;font-weight:bold}
 button.secondary{background:#eee7df;color:#594b3d}
 button.danger{background:#9d5550}
 .hidden{display:none}
 .message{font-size:14px;margin-top:12px;color:#a34b43}
-.order{
-  border:1px solid #eee5da;
-  border-radius:13px;
-  padding:15px;
-  margin-top:14px;
-}
-.order-top{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.order h3{margin:0 0 10px;font-size:17px}
-.info{font-size:14px;line-height:1.9;color:#655b51}
+.order{border:1px solid #eee5da;border-radius:13px;padding:15px;margin-top:14px}
+.order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order h3{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}
+.info{font-size:14px;line-height:1.9;color:#655b51;overflow-wrap:anywhere}
 .total{font-weight:bold;color:#8b704f;font-size:17px}
 .status{background:#f7f2eb}
 .small{font-size:12px;color:#8c8176}
@@ -77,183 +34,199 @@ button.danger{background:#9d5550}
 </head>
 <body>
 <header>
-  <h1>GLOW CARE</h1>
-  <p>لوحة إدارة المتجر</p>
+<h1>GLOW CARE</h1>
+<p>لوحة إدارة المتجر</p>
 </header>
 <div class="container">
-  <section id="loginPanel" class="panel">
-    <h2>تسجيل دخول المدير</h2>
-    <input id="email" type="email" placeholder="البريد الإلكتروني">
-    <input id="password" type="password" placeholder="كلمة المرور">
-    <button onclick="login()">دخول</button>
-    <div id="loginMessage" class="message"></div>
-  </section>
-  <section id="dashboard" class="hidden">
-    <div class="panel">
-      <div id="dashboardTitle">
-        <h2>الطلبات</h2>
-        <button class="secondary" onclick="loadOrders()">تحديث</button>
-      </div>
-      <p class="small" id="ordersCount"></p>
-      <div id="ordersList"></div>
-      <button class="danger" onclick="logout()">تسجيل الخروج</button>
-    </div>
-  </section>
+<section id="loginPanel" class="panel">
+<h2>تسجيل دخول المدير</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<div id="loginMessage" class="message"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<div id="dashboardTitle">
+<h2>الطلبات</h2>
+<button class="secondary" onclick="loadOrders()">تحديث</button>
+</div>
+<p class="small" id="ordersCount"></p>
+<div id="ordersList"></div>
+<button class="danger" onclick="logout()">تسجيل الخروج</button>
+</div>
+</section>
 </div>
 <script>
 const SUPABASE_URL = "https://mhhflkwxjsfenqymjwzg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const loginPanel = document.getElementById("loginPanel");
 const dashboard = document.getElementById("dashboard");
 const loginMessage = document.getElementById("loginMessage");
 const ordersList = document.getElementById("ordersList");
+function escapeHTML(value){
+return String(value ?? "").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
 function showLogin(message=""){
-  loginPanel.classList.remove("hidden");
-  dashboard.classList.add("hidden");
-  loginMessage.textContent = message;
+loginPanel.classList.remove("hidden");
+dashboard.classList.add("hidden");
+loginMessage.textContent=message;
 }
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  loginMessage.textContent = "جار تسجيل الدخول...";
-  const {data,error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-  if(error){
-    loginMessage.textContent = "خطأ في الدخول: " + error.message;
-    return;
-  }
-  await checkAdmin();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+loginMessage.textContent="جار تسجيل الدخول...";
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error){
+loginMessage.textContent="خطأ في الدخول: "+error.message;
+return;
+}
+await checkAdmin();
 }
 async function checkAdmin(){
-  const {data:{user},error:authError} = await db.auth.getUser();
-  if(authError || !user){
-    showLogin("يرجى تسجيل الدخول.");
-    return;
-  }
-  const {data,error} = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",user.id)
-    .maybeSingle();
-  if(error || !data){
-    await db.auth.signOut();
-    showLogin("هذا الحساب ليس لديه صلاحية المدير.");
-    return;
-  }
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  await loadOrders();
+const {data:{user},error:authError}=await db.auth.getUser();
+if(authError || !user){
+showLogin("يرجى تسجيل الدخول.");
+return;
 }
-async function loadOrders(){
-  ordersList.innerHTML = '<div class="empty">جار تحميل الطلبات...</div>';
-  const {data,error} = await db
-    .from("orders")
-    .select("*")
-    .order("created_at",{ascending:false});
-  if(error){
-    ordersList.innerHTML =
-      '<div class="message">تعذر تحميل الطلبات: ' +
-      escapeHTML(error.message) + '</div>';
-    return;
-  }
-  document.getElementById("ordersCount").textContent =
-    "عدد الطلبات: " + data.length;
-  if(!data.length){
-    ordersList.innerHTML =
-      '<div class="empty">لا توجد طلبات حالياً</div>';
-    return;
-  }
-  ordersList.innerHTML = data.map(order=>{
-    const items = Array.isArray(order.items) ? order.items : [];
-    const products = items.map(item=>{
-      const name = item.name || item.title || "منتج";
-      const quantity = item.quantity || item.qty || 1;
-      return escapeHTML(name) + " × " + escapeHTML(quantity);
-    }).join("<br>") || "تفاصيل المنتجات غير متوفرة";
-    const phone = order.phone || order.customer_phone || "";
-    const address = order.address || order.customer_address || "";
-    const date = order.created_at
-      ? new Date(order.created_at).toLocaleString("ar-SY")
-      : "غير محدد";
-    const status = order.status || "new";
-    return `
-      <div class="order">
-        <div class="order-top">
-          <h3>طلب رقم: ${escapeHTML(order.id)}</h3>
-          <span class="small">${escapeHTML(date)}</span>
-        </div>
-        <div class="info">
-          <b>الزبون:</b> ${escapeHTML(order.customer_name || "")}<br>
-          <b>الهاتف:</b> ${escapeHTML(phone)}<br>
-          <b>العنوان:</b> ${escapeHTML(address)}<br>
-          <b>المنتجات:</b><br>${products}<br>
-          <b>ملاحظات:</b> ${escapeHTML(order.notes || "لا يوجد")}
-        </div>
-        <p class="total">
-          المجموع: ${escapeHTML(order.total)} $
-        </p>
-        <label>حالة الطلب:</label>
-        <select class="status" id="status-${escapeHTML(order.id)}">
-          ${statusOption(status,"new","جديد")}
-          ${statusOption(status,"processing","قيد التجهيز")}
-          ${statusOption(status,"shipped","خرج للتوصيل")}
-          ${statusOption(status,"delivered","تم التوصيل")}
-          ${statusOption(status,"cancelled","ملغي")}
-        </select>
-        <button onclick="updateStatus('${escapeHTML(order.id)}')">
-          حفظ حالة الطلب
-        </button>
-      </div>
-    `;
-  }).join("");
+const {data,error}=await db.from("admin_users")
+.select("user_id")
+.eq("user_id",user.id)
+.maybeSingle();
+if(error || !data){
+await db.auth.signOut();
+showLogin("هذا الحساب ليس لديه صلاحية المدير.");
+return;
+}
+loginPanel.classList.add("hidden");
+dashboard.classList.remove("hidden");
+await loadOrders();
 }
 function statusOption(current,value,label){
-  return `<option value="${value}" ${current===value?"selected":""}>
-    ${label}
-  </option>`;
+return `<option value="${value}" ${current===value?"selected":""}>${label}</option>`;
 }
-async function updateStatus(id){
-  const status = document.getElementById("status-"+id).value;
-  const {error} = await db
-    .from("orders")
-    .update({status:status})
-    .eq("id",id);
-  if(error){
-    alert("تعذر تحديث الحالة: " + error.message);
-    return;
-  }
-  alert("تم تحديث حالة الطلب بنجاح");
-  await loadOrders();
+async function loadOrders(){
+ordersList.innerHTML='<div class="empty">جار تحميل الطلبات...</div>';
+const {data,error}=await db.from("orders")
+.select("*")
+.order("created_at",{ascending:false});
+if(error){
+ordersList.innerHTML='<div class="message">تعذر تحميل الطلبات: '+escapeHTML(error.message)+'</div>';
+return;
+}
+document.getElementById("ordersCount").textContent="عدد الطلبات: "+data.length;
+if(!data.length){
+ordersList.innerHTML='<div class="empty">لا توجد طلبات حالياً</div>';
+return;
+}
+ordersList.innerHTML=data.map(order=>{
+const items=Array.isArray(order.items)?order.items:[];
+const products=items.map(item=>{
+const name=item.name||item.title||"منتج";
+const quantity=item.quantity||item.qty||1;
+return escapeHTML(name)+" × "+escapeHTML(quantity);
+}).join("<br>")||"تفاصيل المنتجات غير متوفرة";
+const phone=order.phone||order.customer_phone||"";
+const address=order.address||order.customer_address||"";
+const date=order.created_at?new Date(order.created_at).toLocaleString("ar-SY"):"غير محدد";
+const status=order.status||"new";
+return `
+<div class="order">
+<div class="order-top">
+<h3>طلب رقم: ${escapeHTML(order.id)}</h3>
+<span class="small">${escapeHTML(date)}</span>
+</div>
+<div class="info">
+<b>الزبون:</b> ${escapeHTML(order.customer_name)}<br>
+<b>الهاتف:</b> ${escapeHTML(phone)}<br>
+<b>العنوان:</b> ${escapeHTML(address)}<br>
+<b>المنتجات:</b><br>${products}<br>
+<b>ملاحظات:</b> ${escapeHTML(order.notes||"لا يوجد")}
+</div>
+<p class="total">المجموع: ${escapeHTML(order.total)} $</p>
+<label>حالة الطلب:</label>
+<select class="status" id="status-${escapeHTML(order.id)}">
+${statusOption(status,"new","جديد")}
+${statusOption(status,"processing","قيد التجهيز")}
+${statusOption(status,"shipped","خرج للتوصيل")}
+${statusOption(status,"delivered","تم التوصيل")}
+${statusOption(status,"cancelled","ملغي")}
+</select>
+<button onclick="updateAndNotify('${escapeHTML(order.id)}')">
+حفظ الحالة وإرسال إشعار واتساب
+</button>
+</div>
+`;
+}).join("");
+}
+function getPhone(phone){
+let number=String(phone||"").replace(/\D/g,"");
+if(number.startsWith("00")) number=number.slice(2);
+if(number.startsWith("09")) number="963"+number.slice(1);
+if(number.startsWith("9") && number.length===9) number="963"+number;
+return number;
+}
+function getMessage(status,name){
+const customer=name||"عزيزنا العميل";
+const messages={
+processing:`مرحباً ${customer} ❤️\nطلبك من Glow Care قيد التجهيز حالياً.\nشكراً لثقتك بنا.`,
+shipped:`مرحباً ${customer} 🚚\nطلبك من Glow Care خرج للتوصيل وهو الآن بطريقه إليك.\nنرجو أن تكون جاهزاً لاستلامه ❤️`,
+delivered:`مرحباً ${customer} ❤️\nتم توصيل طلبك من Glow Care.\nشكراً لاختيارك لنا ونتمنى لك تجربة جميلة.`,
+cancelled:`مرحباً ${customer}.\nتم إلغاء طلبك من Glow Care. إذا كان لديك أي استفسار يمكنك التواصل معنا.`
+};
+return messages[status]||`مرحباً ${customer}، تم تحديث حالة طلبك من Glow Care.`;
+}
+async function updateAndNotify(id){
+// فتح نافذة واتساب مباشرة أثناء ضغطة المستخدم
+const whatsappWindow=window.open("about:blank","_blank");
+const select=document.getElementById("status-"+id);
+const status=select.value;
+const {data:order,error:readError}=await db.from("orders")
+.select("*")
+.eq("id",id)
+.single();
+if(readError){
+if(whatsappWindow) whatsappWindow.close();
+alert("تعذر قراءة الطلب: "+readError.message);
+return;
+}
+const {error}=await db.from("orders")
+.update({status:status})
+.eq("id",id);
+if(error){
+if(whatsappWindow) whatsappWindow.close();
+alert("تعذر تحديث الحالة: "+error.message);
+return;
+}
+const phone=getPhone(order.phone||order.customer_phone);
+if(!phone){
+if(whatsappWindow) whatsappWindow.close();
+alert("تم حفظ الحالة، لكن رقم هاتف الزبون غير موجود أو غير صالح.");
+await loadOrders();
+return;
+}
+const message=getMessage(status,order.customer_name);
+const whatsappURL="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+if(whatsappWindow){
+whatsappWindow.location.href=whatsappURL;
+}else{
+alert("تم حفظ الحالة. اسمح بفتح النوافذ المنبثقة ثم جرّب مرة أخرى لإرسال الإشعار.");
+}
+await loadOrders();
 }
 async function logout(){
-  await db.auth.signOut();
-  showLogin("تم تسجيل الخروج.");
+await db.auth.signOut();
+showLogin("تم تسجيل الخروج.");
 }
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){
-    showLogin();
-  }
+db.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT") showLogin();
 });
 (async()=>{
-  const {data:{session}} = await db.auth.getSession();
-  if(session){
-    await checkAdmin();
-  }
+const {data:{session}}=await db.auth.getSession();
+if(session) await checkAdmin();
 })();
 </script>
 </body>
