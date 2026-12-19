@@ -261,6 +261,179 @@ footer p{font-size:13px;color:#e5d9cd;line-height:1.8}
 .delivery-grid{grid-template-columns:1fr}
 .whatsapp-float{bottom:14px;left:12px;padding:12px 14px}
 }
+
+/* =========================================
+   GLOW CARE - ADDITIVE VISUAL ENHANCEMENTS
+   إضافات مستقلة دون استبدال التصميم الأصلي
+========================================= */
+
+.glow-trust-row{
+display:flex;
+flex-wrap:wrap;
+gap:9px;
+align-items:center;
+margin-top:20px;
+}
+
+.glow-trust-row span{
+display:inline-flex;
+align-items:center;
+gap:6px;
+padding:9px 13px;
+border:1px solid #ffffffb8;
+border-radius:30px;
+background:#ffffffa8;
+color:#806d5d;
+font-size:12px;
+}
+
+.glow-extra-section{
+padding:42px 0;
+}
+
+.glow-extra-head{
+text-align:center;
+margin-bottom:22px;
+}
+
+.glow-extra-head .eyebrow{
+font-size:11px;
+}
+
+.glow-extra-head h2{
+color:var(--brown);
+font-size:26px;
+margin:9px 0;
+}
+
+.glow-extra-head p{
+color:var(--muted);
+font-size:13px;
+line-height:1.8;
+}
+
+.glow-extra-section .products-grid{
+align-items:stretch;
+}
+
+.glow-extra-section .product-card{
+box-shadow:0 5px 22px #6b51400b;
+transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+
+.glow-extra-section .product-card:hover{
+transform:translateY(-5px);
+box-shadow:0 14px 30px #6b514018;
+border-color:#dfc8b7;
+}
+
+.product-image img{
+transition:transform .35s;
+}
+
+.product-card:hover .product-image img{
+transform:scale(1.045);
+}
+
+.product-tools .tool-btn{
+transition:background .2s,color .2s,border-color .2s;
+min-height:36px;
+}
+
+.product-tools .tool-btn:hover{
+background:var(--brown);
+color:#fff;
+border-color:var(--brown);
+}
+
+.favorite-btn{
+box-shadow:0 2px 10px #00000012;
+}
+
+.sale-badge{
+font-weight:bold;
+box-shadow:0 3px 10px #00000012;
+}
+
+.product-rating .rating-stars{
+letter-spacing:1px;
+}
+
+.product-rating.no-reviews{
+color:var(--muted);
+font-size:11px;
+background:#f8f3ee;
+border-radius:8px;
+padding:6px 8px;
+width:fit-content;
+}
+
+.glow-review-hint{
+background:#f8f3ee;
+border:1px solid var(--border);
+padding:12px;
+border-radius:10px;
+color:var(--muted);
+font-size:12px;
+line-height:1.8;
+margin:12px 0;
+}
+
+body.dark-mode .glow-trust-row span{
+background:#302b27;
+border-color:#51463d;
+color:#e8d6c5;
+}
+
+body.dark-mode .glow-review-hint,
+body.dark-mode .product-rating.no-reviews{
+background:#302b27;
+border-color:#51463d;
+color:#d2c1b1;
+}
+
+body.dark-mode .glow-extra-head h2{
+color:#e8d6c5;
+}
+
+@media(max-width:650px){
+.glow-extra-section{
+padding:30px 0;
+}
+.glow-extra-head h2{
+font-size:22px;
+}
+.glow-trust-row{
+justify-content:center;
+gap:7px;
+}
+.glow-trust-row span{
+font-size:10px;
+padding:8px 10px;
+}
+.product-tools{
+gap:5px;
+}
+.product-tools .tool-btn{
+flex:1;
+padding:8px 5px;
+font-size:11px;
+}
+.favorite-btn{
+width:38px;
+height:38px;
+}
+.add-btn,.checkout-btn{
+min-height:44px;
+}
+}
+
+@media(prefers-reduced-motion:reduce){
+.glow-extra-section .product-card,
+.product-image img{
+transition:none;
+}
+}
 </style>
 </head>
 
@@ -325,6 +498,8 @@ footer p{font-size:13px;color:#e5d9cd;line-height:1.8}
 <a class="primary-btn" href="https://wa.me/963981655749" target="_blank" rel="noopener">استفسر عن العروض</a>
 </div>
 </section>
+
+<!-- الأقسام الإضافية تُضاف تلقائياً بعد قسم العروض -->
 
 <section class="container section" id="products">
 <div class="section-head">
@@ -1333,5 +1508,198 @@ document.body.classList.add("dark-mode");
 
 loadProducts();
 </script>
+
+<!--
+  إضافات Glow Care:
+  هذا السكربت مستقل ويعمل بعد تحميل الكود الأصلي.
+  يصل إلى allProducts و productReviewStats مباشرة،
+  لأنهما متغيران عامّان معرفان في السكربت الأصلي.
+-->
+<script>
+(function(){
+"use strict";
+
+if(window.__glowCareAdditionsLoaded)return;
+window.__glowCareAdditionsLoaded=true;
+
+/* إضافة شريط الثقة داخل الواجهة الرئيسية */
+const heroCopy=document.querySelector(".hero-copy");
+
+if(heroCopy&&!document.getElementById("glowTrustRow")){
+
+const trust=document.createElement("div");
+trust.id="glowTrustRow";
+trust.className="glow-trust-row";
+
+trust.innerHTML=
+"<span>♡ منتجات العناية والجمال</span>"+
+"<span>✧ أسعار واضحة</span>"+
+"<span>☏ طلب وتواصل مباشر</span>";
+
+heroCopy.appendChild(trust);
+
+}
+
+/* إنشاء قسمي اختياراتنا والتخفيضات دون حذف أي قسم أصلي */
+const offersSection=document.getElementById("offers");
+
+if(offersSection){
+
+if(!document.getElementById("glowFeaturedSection")){
+
+offersSection.insertAdjacentHTML("afterend",`
+<section class="container glow-extra-section" id="glowFeaturedSection">
+<div class="glow-extra-head">
+<div class="eyebrow">GLOW CARE PICKS</div>
+<h2>اختياراتنا ✨</h2>
+<p>تعرّف على مجموعة من المنتجات المتوفرة في متجرنا.</p>
+</div>
+<div class="products-grid" id="glowFeaturedGrid">
+<div class="empty">جار تجهيز المنتجات...</div>
+</div>
+</section>
+`);
+
+}
+
+if(!document.getElementById("glowDiscountSection")){
+
+const featured=document.getElementById("glowFeaturedSection");
+
+featured.insertAdjacentHTML("afterend",`
+<section class="container glow-extra-section" id="glowDiscountSection">
+<div class="glow-extra-head">
+<div class="eyebrow">SPECIAL PRICES</div>
+<h2>العروض والتخفيضات 🔖</h2>
+<p>المنتجات المعروضة هنا هي المنتجات التي لها سعر تخفيض فعلي مسجل في المتجر.</p>
+</div>
+<div class="products-grid" id="glowDiscountGrid">
+<div class="empty">جار التحقق من التخفيضات...</div>
+</div>
+</section>
+`);
+
+}
+
+}
+
+/* تحسين رسالة المنتجات التي لا تملك تقييمات منشورة */
+if(typeof renderProductRating==="function"){
+
+const originalRatingRenderer=renderProductRating;
+
+renderProductRating=function(productId){
+
+const stats=productReviewStats[String(productId)];
+
+if(!stats||!Number(stats.count)){
+
+return `
+<div class="product-rating no-reviews">
+<span>لا توجد تقييمات منشورة بعد</span>
+</div>`;
+
+}
+
+return originalRatingRenderer(productId);
+
+};
+
+}
+
+/* تحسين تحميل صور بطاقات المنتجات */
+if(typeof createProductCard==="function"){
+
+const originalCardRenderer=createProductCard;
+
+createProductCard=function(product){
+
+let html=originalCardRenderer(product);
+
+html=html.replace(
+/<img src=/g,
+'<img decoding="async" fetchpriority="low" src='
+);
+
+return html;
+
+};
+
+}
+
+/* تعبئة الأقسام الجديدة من بيانات المنتجات الأصلية */
+function renderGlowExtraSections(){
+
+if(!Array.isArray(allProducts))return;
+if(typeof createProductCard!=="function")return;
+if(typeof discountPercent!=="function")return;
+
+const featuredGrid=document.getElementById("glowFeaturedGrid");
+const discountGrid=document.getElementById("glowDiscountGrid");
+
+/* اختياراتنا: منتجات متوفرة فقط */
+const featured=allProducts
+.filter(product=>Number(product.stock)>0)
+.slice(0,4);
+
+if(featuredGrid){
+
+featuredGrid.innerHTML=featured.length
+?featured.map(product=>createProductCard(product)).join("")
+:'<div class="empty">لا توجد منتجات متوفرة حالياً.</div>';
+
+}
+
+/* العروض: سعر تخفيض حقيقي فقط */
+const discounted=allProducts
+.filter(product=>discountPercent(product)>0);
+
+if(discountGrid){
+
+discountGrid.innerHTML=discounted.length
+?discounted.map(product=>createProductCard(product)).join("")
+:'<div class="empty">لا توجد تخفيضات معلنة حالياً.</div>';
+
+}
+
+}
+
+/*
+  نراقب تحديث عرض المنتجات الأصلي.
+  لا نغير طريقة تحميل المنتجات أو استدعاءات Supabase.
+*/
+if(typeof renderProducts==="function"){
+
+const originalRenderProducts=renderProducts;
+
+renderProducts=function(products){
+
+originalRenderProducts(products);
+renderGlowExtraSections();
+
+};
+
+}
+
+/* تحديث الأقسام الإضافية بعد تحديث المنتجات المقترحة */
+if(typeof renderRecommendations==="function"){
+
+const originalRecommendations=renderRecommendations;
+
+renderRecommendations=function(){
+
+originalRecommendations();
+renderGlowExtraSections();
+
+};
+
+}
+
+/* محاولة العرض الأولية؛ يعاد التحديث بعد وصول المنتجات */
+renderGlowExtraSections();
+
+})();
+</script>
+
 </body>
 </html>
