@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1188,35 +1189,12 @@ function closeCheckout(){
 document.getElementById("checkoutOverlay").classList.remove("open");
 }
 
-/* مراجعة المخزون والأسعار الحالية */
-async function verifyCartStock(){
-
-const ids=cart.map(item=>item.id);
-
-const {data,error}=await db.from("products")
-.select("id,name,price,sale_price,stock,active")
-.in("id",ids);
-
-if(error)throw error;
-
-for(const item of cart){
-
-const product=(data||[]).find(p=>String(p.id)===String(item.id));
-
-if(!product||!product.active){
-throw new Error("أحد المنتجات لم يعد متاحاً. حدّث السلة وحاول مجدداً.");
-}
-
-if(Number(product.stock)<item.quantity){
-throw new Error("الكمية المتاحة من "+product.name+" تغيرت. يرجى تعديل السلة.");
-}
-
-}
-
-return data;
-}
-
-/* حفظ الطلب وإرسال واتساب */
+/*
+ * إنشاء الطلب عبر Supabase RPC.
+ * لا نعتمد على السعر أو الكمية المرسلة من المتصفح.
+ * قاعدة البيانات تتحقق من المخزون وتحسب السعر وتخصم الكمية
+ * ضمن عملية واحدة آمنة.
+ */
 async function submitOrder(){
 
 const button=document.getElementById("confirmOrderBtn");
@@ -1243,43 +1221,41 @@ message.textContent="";
 
 try{
 
-const currentProducts=await verifyCartStock();
+/* نرسل معرف المنتج والكمية فقط */
+const requestedItems=cart.map(item=>({
 
-const orderItems=cart.map(item=>{
+product_id:String(item.id),
+quantity:Number(item.quantity)
 
-const product=currentProducts.find(p=>String(p.id)===String(item.id));
-const unitPrice=getProductPrice(product);
+}));
 
-return {
-product_id:item.id,
-name:product.name,
-unit_price:unitPrice,
-quantity:item.quantity,
-subtotal:unitPrice*item.quantity
-};
+/* تنفيذ الدالة الآمنة في Supabase */
+const {data,error}=await db.rpc("create_order_with_stock",{
+
+p_customer_name:customerName,
+p_customer_phone:customerPhone,
+p_customer_address:customerAddress,
+p_notes:notes,
+p_items:requestedItems
 
 });
 
-const total=orderItems.reduce((sum,item)=>sum+item.subtotal,0);
-
-const order={
-customer_name:customerName,
-customer_phone:customerPhone,
-customer_address:customerAddress,
-items:orderItems,
-total,
-status:"new",
-notes
-};
-
-const {error}=await db.from("orders").insert(order);
-
 if(error)throw error;
+
+if(!data||!data.success){
+throw new Error("لم يتم تأكيد الطلب. يرجى المحاولة مرة أخرى.");
+}
+
+/* الأسعار والإجمالي تأتي من قاعدة البيانات */
+const orderItems=Array.isArray(data.items)?data.items:[];
+const total=Number(data.total)||0;
+const orderId=data.order_id||"";
 
 const whatsappMessage=
 `مرحباً Glow Care ❤️
 أرغب بتأكيد طلبي:
 
+رقم الطلب: ${orderId}
 الاسم: ${customerName}
 الهاتف: ${customerPhone}
 العنوان: ${customerAddress}
@@ -1296,9 +1272,29 @@ ${orderItems.map(item=>`- ${item.name} × ${item.quantity} = ${formatPrice(item.
 const whatsappURL=
 "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(whatsappMessage);
 
+/* تحديث المخزون محلياً حتى تظهر الكميات الجديدة */
+orderItems.forEach(item=>{
+
+const product=allProducts.find(
+p=>String(p.id)===String(item.product_id)
+);
+
+if(product){
+product.stock=Math.max(
+0,
+(Number(product.stock)||0)-Number(item.quantity||0)
+);
+}
+
+});
+
+/* إفراغ السلة بعد نجاح إنشاء الطلب فقط */
 cart=[];
 saveCart();
 updateCartUI();
+
+applyFilters();
+renderRecommendations();
 
 document.getElementById("customerName").value="";
 document.getElementById("customerPhone").value="";
@@ -1306,12 +1302,19 @@ document.getElementById("customerAddress").value="";
 document.getElementById("customerNotes").value="";
 
 closeCheckout();
+
+showToast("تم تأكيد طلبك بنجاح ❤️");
+
 window.location.href=whatsappURL;
 
 }catch(error){
 
 console.error("Order error:",error);
-message.textContent="تعذر إتمام الطلب: "+error.message;
+
+/* لا نمسح السلة عند فشل الطلب */
+message.textContent=
+"تعذر إتمام الطلب: "+
+(error.message||"حدث خطأ. يرجى المحاولة مرة أخرى.");
 
 }finally{
 
