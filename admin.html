@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -81,6 +80,37 @@ hr{border:0;border-top:1px solid var(--border);margin:22px 0}
 .review-filter{max-width:260px}
 .review-product{font-weight:bold;color:var(--brown);margin-top:8px}
 .review-count{background:#f1ece5;color:var(--brown);padding:5px 10px;border-radius:20px;font-size:12px}
+
+/* تنبيهات المخزون */
+.stock-alerts{
+background:#fff8e9;
+border:1px solid #ead7ad;
+border-radius:12px;
+padding:13px 15px;
+margin:14px 0;
+color:#80612d;
+font-size:14px;
+line-height:1.9;
+}
+.stock-alerts.empty-alert{
+background:#eef6ed;
+border-color:#d7e7d4;
+color:#54765a;
+}
+.stock-warning{
+display:inline-block;
+padding:4px 9px;
+border-radius:15px;
+font-size:12px;
+font-weight:bold;
+margin-top:6px;
+background:#fff0d9;
+color:#94651c;
+}
+.stock-empty{
+background:#f8e9e7;
+color:#a34b43;
+}
 @media(max-width:650px){
 .container{margin:15px auto}
 .panel{padding:15px}
@@ -190,6 +220,8 @@ hr{border:0;border-top:1px solid var(--border);margin:22px 0}
 <h2>منتجات المتجر</h2>
 <span id="productsCount" class="small"></span>
 </div>
+
+<div id="stockAlerts"></div>
 <div id="productsList"></div>
 </div>
 
@@ -336,7 +368,7 @@ else if(currentTab==="products")loadProducts();
 else loadReviews();
 }
 
-/* إحصائيات لوحة الإدارة */
+/* إحصائيات لوحة الإدارة - محفوظة كما هي */
 
 async function loadDashboard(){
 const {data,error}=await db.from("orders").select("total,status");
@@ -478,21 +510,45 @@ cancelled:`مرحباً ${customer}.
 return messages[status]||`مرحباً ${customer}، تم تحديث حالة طلبك من Glow Care.`;
 }
 
+/*
+تحديث الحالة عن طريق RPC آمنة.
+الدالة set_order_status في Supabase هي المسؤولة عن:
+- تغيير حالة الطلب.
+- إعادة المخزون عند الإلغاء مرة واحدة فقط.
+- منع إعادة المخزون للطلبات التي لم يُخصم مخزونها.
+*/
+
 async function updateAndNotify(id){
 const statusElement=document.getElementById("status-"+id);
 if(!statusElement)return;
 
 const status=statusElement.value;
+
+if(!confirm("هل أنت متأكد من تغيير حالة الطلب إلى: "+statusLabel(status)+"؟"))return;
+
 const whatsappWindow=window.open("about:blank","_blank");
 
 try{
+
 const {data:order,error:readError}=await db.from("orders")
 .select("*").eq("id",id).single();
 
 if(readError)throw readError;
 
-const {error}=await db.from("orders").update({status}).eq("id",id);
+/* استدعاء الدالة الآمنة في قاعدة البيانات */
+
+const {data,error}=await db.rpc("set_order_status",{
+p_order_id:id,
+p_new_status:status
+});
+
 if(error)throw error;
+
+/* إذا رجعت الدالة خطأ من داخلها */
+
+if(data&&data.success===false){
+throw new Error(data.message||"لم يتم تحديث حالة الطلب.");
+}
 
 const phone=getPhone(order.phone||order.customer_phone);
 
@@ -518,7 +574,7 @@ alert("تعذر تحديث الطلب: "+error.message);
 }
 }
 
-/* إدارة التقييمات */
+/* إدارة التقييمات - محفوظة كما هي */
 
 function reviewStatusLabel(status,approved){
 if(approved===true||status==="approved")return "مقبول";
@@ -794,6 +850,50 @@ button.textContent=editingProductId?"حفظ التعديلات":"إضافة ال
 }
 }
 
+/* تنبيهات المخزون */
+
+function renderStockAlerts(products){
+
+const alerts=document.getElementById("stockAlerts");
+
+const outOfStock=products.filter(product=>Number(product.stock)<=0);
+const lowStock=products.filter(product=>
+Number(product.stock)>0&&Number(product.stock)<=5
+);
+
+if(!outOfStock.length&&!lowStock.length){
+alerts.innerHTML=`
+<div class="stock-alerts empty-alert">
+<strong>✓ المخزون بحالة جيدة</strong><br>
+لا توجد منتجات نافدة أو منخفضة المخزون حالياً.
+</div>`;
+return;
+}
+
+let html='<div class="stock-alerts">';
+
+if(outOfStock.length){
+html+='<strong>⚠️ منتجات نفدت من المخزون:</strong><br>';
+html+=outOfStock.map(product=>
+'• '+escapeHTML(product.name)+' — الكمية: 0'
+).join("<br>");
+}
+
+if(outOfStock.length&&lowStock.length){
+html+="<hr>";
+}
+
+if(lowStock.length){
+html+='<strong>تنبيه: منتجات منخفضة المخزون (5 قطع أو أقل):</strong><br>';
+html+=lowStock.map(product=>
+'• '+escapeHTML(product.name)+' — المتبقي: '+escapeHTML(product.stock)
+).join("<br>");
+}
+
+html+="</div>";
+alerts.innerHTML=html;
+}
+
 async function loadProducts(){
 
 productsList.innerHTML='<div class="empty">جار تحميل المنتجات...</div>';
@@ -809,12 +909,28 @@ return;
 const products=data||[];
 document.getElementById("productsCount").textContent="عدد المنتجات: "+products.length;
 
+/* تحديث تنبيهات المخزون */
+
+renderStockAlerts(products);
+
 if(!products.length){
 productsList.innerHTML='<div class="empty">لا توجد منتجات بعد.</div>';
 return;
 }
 
-productsList.innerHTML=products.map(product=>`
+productsList.innerHTML=products.map(product=>{
+
+const stockNumber=Number(product.stock)||0;
+
+let stockLabel="";
+
+if(stockNumber<=0){
+stockLabel='<span class="stock-warning stock-empty">نفد المخزون</span>';
+}else if(stockNumber<=5){
+stockLabel='<span class="stock-warning">مخزون منخفض</span>';
+}
+
+return `
 <div class="product">
 ${product.image_url?`<img src="${escapeHTML(product.image_url)}" alt="صورة المنتج">`:""}
 <h3>${escapeHTML(product.name)}</h3>
@@ -823,14 +939,15 @@ ${escapeHTML(product.description||"بدون وصف")}<br>
 <b>السعر:</b> ${formatMoney(product.price)} $<br>
 <b>التصنيف:</b> ${escapeHTML(product.category||"غير محدد")}<br>
 <b>المخزون:</b> ${escapeHTML(product.stock)}<br>
+${stockLabel}<br>
 <b>الحالة:</b> ${product.active?"ظاهر في المتجر":"مخفي"}
 </div>
 <div class="product-actions">
 <button class="secondary" onclick="editProduct('${escapeHTML(product.id)}')">تعديل</button>
 <button class="danger" onclick="deleteProduct('${escapeHTML(product.id)}')">حذف</button>
 </div>
-</div>
-`).join("");
+</div>`;
+}).join("");
 }
 
 async function editProduct(id){
