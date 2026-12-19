@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -330,7 +331,11 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 <a href="#products" class="primary-btn">تصفح المنتجات ←</a>
 </div>
 <div class="hero-image">
-<img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1100&q=85" alt="منتجات العناية والجمال" fetchpriority="high">
+<img
+id="heroAnnouncementImage"
+src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1100&q=85"
+alt="منتجات العناية والجمال"
+fetchpriority="high">
 <div class="hero-label"><strong>GLOW CARE</strong><small>BEAUTY & CARE</small></div>
 </div>
 </div>
@@ -544,6 +549,46 @@ const SUPABASE_KEY="sb_publishable_zvjHTijIX-c1it03e0O3LA_FH4wxt9M";
 const WHATSAPP_NUMBER="963981655749";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* HOMEPAGE ANNOUNCEMENT IMAGE */
+const HERO_DEFAULT_IMAGE="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1100&q=85";
+
+async function loadHomepageHero(){
+try{
+const {data,error}=await db
+.from("homepage_hero")
+.select("image_url")
+.eq("id",true)
+.maybeSingle();
+
+if(error)throw error;
+
+const imageUrl=String(data?.image_url||"").trim();
+
+if(!imageUrl)return;
+
+const parsedURL=new URL(imageUrl);
+
+if(!["https:","http:"].includes(parsedURL.protocol)){
+return;
+}
+
+const heroImage=document.getElementById("heroAnnouncementImage");
+
+if(!heroImage)return;
+
+/* Keep the original image if the announcement image fails */
+heroImage.onerror=function(){
+heroImage.onerror=null;
+heroImage.src=HERO_DEFAULT_IMAGE;
+};
+
+heroImage.src=imageUrl;
+
+}catch(error){
+console.warn("Homepage announcement loading error:",error);
+}
+}
 
 let allProducts=[];
 let selectedCategory="all";
@@ -1264,7 +1309,10 @@ if(localStorage.getItem("glowcare_dark")==="1"){
 document.body.classList.add("dark-mode");
 }
 
+/* Load the announcement and products */
+loadHomepageHero();
 loadProducts();
+
 </script>
 
 </body>
