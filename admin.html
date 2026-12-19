@@ -539,7 +539,7 @@ if(readError)throw readError;
 
 const {data,error}=await db.rpc("set_order_status",{
 p_order_id:id,
-p_new_status:status
+p_status:status
 });
 
 if(error)throw error;
