@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -111,6 +112,31 @@ color:#94651c;
 background:#f8e9e7;
 color:#a34b43;
 }
+
+/* إدارة إعلان الصفحة الرئيسية */
+.hero-admin-preview{
+width:100%;
+max-height:350px;
+object-fit:contain;
+display:block;
+margin-top:14px;
+border-radius:13px;
+background:#faf8f5;
+border:1px solid var(--border);
+}
+.hero-upload-box{
+background:#faf8f5;
+border:1px dashed #d8c7b5;
+border-radius:13px;
+padding:16px;
+margin-top:15px;
+}
+.hero-help{
+font-size:13px;
+line-height:1.9;
+color:var(--muted);
+margin-top:10px;
+}
 @media(max-width:650px){
 .container{margin:15px auto}
 .panel{padding:15px}
@@ -182,6 +208,7 @@ color:#a34b43;
 <button id="ordersTab" class="active" onclick="showTab('orders')">الطلبات</button>
 <button id="productsTab" class="secondary" onclick="showTab('products')">المنتجات</button>
 <button id="reviewsTab" class="secondary" onclick="showTab('reviews')">التقييمات</button>
+<button id="heroTab" class="secondary" onclick="showTab('hero')">إعلان الصفحة الرئيسية</button>
 </div>
 
 <div id="ordersSection">
@@ -245,6 +272,34 @@ color:#a34b43;
 </div>
 </div>
 
+<!-- إدارة صورة الإعلان الرئيسية -->
+<div id="heroSection" class="hidden">
+<h2>إدارة إعلان الصفحة الرئيسية</h2>
+<p class="small">من هنا يمكنك تغيير صورة الإعلان التي تظهر في أعلى الصفحة الرئيسية للمتجر دون تعديل الموقع يدوياً.</p>
+
+<div class="hero-upload-box">
+<strong>صورة الإعلان الحالية</strong>
+<img id="heroCurrentPreview" class="hero-admin-preview hidden" alt="صورة الإعلان الحالية">
+<div id="heroNoImage" class="empty">جار تحميل صورة الإعلان...</div>
+</div>
+
+<hr>
+
+<label class="field-label" for="heroImageInput">اختيار صورة إعلان جديدة</label>
+<input id="heroImageInput" type="file" accept="image/*" onchange="previewHeroImage()">
+
+<img id="heroNewPreview" class="hero-admin-preview hidden" alt="معاينة الصورة الجديدة">
+
+<p class="hero-help">
+يمكنك رفع صورة بصيغة JPG أو PNG أو WEBP.<br>
+الحد الأقصى لحجم الصورة هو 5 ميغابايت.<br>
+بعد الضغط على نشر الصورة ستظهر الصورة الجديدة على الموقع الرسمي بعد تحديث الصفحة.
+</p>
+
+<button id="publishHeroButton" onclick="publishHeroImage()">نشر صورة الإعلان</button>
+<div id="heroMessage" class="message"></div>
+</div>
+
 <button id="logoutButton" class="danger" onclick="logout()">تسجيل الخروج</button>
 </div>
 
@@ -267,6 +322,7 @@ let currentTab="orders";
 let editingProductId=null;
 let currentImageUrl="";
 let reviewProductsMap={};
+let currentHeroImageUrl="";
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({
@@ -350,14 +406,17 @@ currentTab=tab;
 document.getElementById("ordersSection").classList.toggle("hidden",tab!=="orders");
 document.getElementById("productsSection").classList.toggle("hidden",tab!=="products");
 document.getElementById("reviewsSection").classList.toggle("hidden",tab!=="reviews");
+document.getElementById("heroSection").classList.toggle("hidden",tab!=="hero");
 
 document.getElementById("ordersTab").className=tab==="orders"?"active":"secondary";
 document.getElementById("productsTab").className=tab==="products"?"active":"secondary";
 document.getElementById("reviewsTab").className=tab==="reviews"?"active":"secondary";
+document.getElementById("heroTab").className=tab==="hero"?"active":"secondary";
 
 if(tab==="orders")loadOrders();
 else if(tab==="products")loadProducts();
-else loadReviews();
+else if(tab==="reviews")loadReviews();
+else if(tab==="hero")loadHeroImage();
 }
 
 function refreshCurrent(){
@@ -365,7 +424,8 @@ loadDashboard();
 
 if(currentTab==="orders")loadOrders();
 else if(currentTab==="products")loadProducts();
-else loadReviews();
+else if(currentTab==="reviews")loadReviews();
+else if(currentTab==="hero")loadHeroImage();
 }
 
 /* إحصائيات لوحة الإدارة - محفوظة كما هي */
@@ -1025,6 +1085,189 @@ return;
 
 alert("تم حذف المنتج.");
 await loadProducts();
+}
+
+/* إدارة صورة الإعلان الرئيسية */
+
+async function loadHeroImage(){
+
+const preview=document.getElementById("heroCurrentPreview");
+const noImage=document.getElementById("heroNoImage");
+const message=document.getElementById("heroMessage");
+
+noImage.textContent="جار تحميل صورة الإعلان...";
+noImage.classList.remove("hidden");
+preview.classList.add("hidden");
+message.textContent="";
+message.classList.remove("success-message");
+
+try{
+
+const {data,error}=await db.from("homepage_hero")
+.select("image_url")
+.eq("id",true)
+.maybeSingle();
+
+if(error)throw error;
+
+if(data&&data.image_url){
+currentHeroImageUrl=data.image_url;
+preview.src=data.image_url;
+preview.classList.remove("hidden");
+noImage.classList.add("hidden");
+}else{
+currentHeroImageUrl="";
+noImage.textContent="لا توجد صورة إعلان منشورة حالياً. ستظهر الصورة الافتراضية للموقع.";
+noImage.classList.remove("hidden");
+}
+
+}catch(error){
+noImage.textContent="تعذر تحميل صورة الإعلان: "+error.message;
+noImage.classList.remove("hidden");
+message.textContent="تأكد من إعداد جدول homepage_hero في Supabase.";
+}
+}
+
+function previewHeroImage(){
+
+const file=document.getElementById("heroImageInput").files[0];
+const preview=document.getElementById("heroNewPreview");
+const message=document.getElementById("heroMessage");
+
+message.textContent="";
+message.classList.remove("success-message");
+
+if(!file){
+preview.classList.add("hidden");
+return;
+}
+
+if(!file.type.startsWith("image/")){
+message.textContent="الملف المختار ليس صورة صحيحة.";
+document.getElementById("heroImageInput").value="";
+preview.classList.add("hidden");
+return;
+}
+
+if(file.size>5*1024*1024){
+message.textContent="حجم الصورة أكبر من 5 ميغابايت. اختر صورة أصغر.";
+document.getElementById("heroImageInput").value="";
+preview.classList.add("hidden");
+return;
+}
+
+if(preview.dataset.objectUrl){
+URL.revokeObjectURL(preview.dataset.objectUrl);
+}
+
+const objectUrl=URL.createObjectURL(file);
+preview.dataset.objectUrl=objectUrl;
+preview.src=objectUrl;
+preview.classList.remove("hidden");
+}
+
+async function publishHeroImage(){
+
+const file=document.getElementById("heroImageInput").files[0];
+const button=document.getElementById("publishHeroButton");
+const message=document.getElementById("heroMessage");
+
+message.textContent="";
+message.classList.remove("success-message");
+
+if(!file){
+message.textContent="يرجى اختيار صورة جديدة أولاً.";
+return;
+}
+
+if(!file.type.startsWith("image/")){
+message.textContent="الملف المختار ليس صورة صحيحة.";
+return;
+}
+
+if(file.size>5*1024*1024){
+message.textContent="حجم الصورة أكبر من 5 ميغابايت.";
+return;
+}
+
+button.disabled=true;
+button.textContent="جار رفع ونشر الصورة...";
+
+try{
+
+const allowedExtensions={
+"image/jpeg":"jpg",
+"image/png":"png",
+"image/webp":"webp",
+"image/gif":"gif"
+};
+
+const extension=allowedExtensions[file.type];
+
+if(!extension){
+throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP.");
+}
+
+const uniqueId=crypto.randomUUID();
+const path="hero/"+uniqueId+"."+extension;
+
+/* رفع الصورة إلى مساحة تخزين الصور الحالية */
+
+const {error:uploadError}=await db.storage
+.from("product-images")
+.upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(uploadError)throw uploadError;
+
+/* استخراج الرابط العام للصورة */
+
+const {data:publicData}=db.storage
+.from("product-images")
+.getPublicUrl(path);
+
+const imageUrl=publicData.publicUrl;
+
+/* حفظ رابط صورة الإعلان في جدول الصفحة الرئيسية */
+
+const {error:saveError}=await db.from("homepage_hero").upsert({
+id:true,
+image_url:imageUrl,
+updated_at:new Date().toISOString()
+},{onConflict:"id"});
+
+if(saveError)throw saveError;
+
+currentHeroImageUrl=imageUrl;
+
+const currentPreview=document.getElementById("heroCurrentPreview");
+currentPreview.src=imageUrl;
+currentPreview.classList.remove("hidden");
+
+document.getElementById("heroNoImage").classList.add("hidden");
+
+document.getElementById("heroImageInput").value="";
+document.getElementById("heroNewPreview").classList.add("hidden");
+
+message.textContent="تم نشر صورة الإعلان بنجاح ❤️";
+message.classList.add("success-message");
+
+}catch(error){
+
+console.error("Hero image publishing error:",error);
+message.textContent="تعذر نشر صورة الإعلان: "+error.message;
+message.classList.remove("success-message");
+
+}finally{
+
+button.disabled=false;
+button.textContent="نشر صورة الإعلان";
+
+}
+
 }
 
 /* تسجيل الخروج */
