@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -119,23 +118,29 @@ header{position:sticky;top:0;z-index:50;background:#fffdf9ed;backdrop-filter:blu
 .rating-number{font-size:11px;color:var(--brown);font-weight:bold}
 .rating-count{font-size:10px;color:var(--muted)}
 
-/* SKIN ANALYZER */
-.skin-section{background:linear-gradient(145deg,#f5eae3,#faf6f0);padding:65px 0}
-.skin-intro{max-width:760px;margin:0 auto 28px;text-align:center}
-.skin-intro h2{font-size:30px;color:var(--brown);margin:12px 0}
+/* SKIN ANALYZER - STAGES 1 TO 4 */
+.skin-section{background:linear-gradient(155deg,#f3e6de,#faf6f0 55%,#efe5dc);padding:70px 0}
+.skin-intro{max-width:780px;margin:0 auto 30px;text-align:center}
+.skin-intro h2{font-size:31px;color:var(--brown);margin:12px 0}
 .skin-intro p{font-size:13px;line-height:2;color:var(--muted)}
-.skin-panel{max-width:850px;margin:auto;background:#fff;border:1px solid var(--border);border-radius:23px;padding:28px;box-shadow:var(--shadow)}
+.skin-panel{max-width:920px;margin:auto;background:linear-gradient(180deg,#fff,#fffdfa);border:1px solid #e6d8c8;border-radius:26px;padding:30px;box-shadow:0 18px 45px #57483b17}
+.skin-steps-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.skin-step-pill{border:1px solid var(--border);background:#fcf9f5;color:var(--muted);border-radius:20px;padding:6px 12px;font-size:11px;transition:.2s}
+.skin-step-pill.active{background:var(--brown);color:#fff;border-color:var(--brown);font-weight:bold}
+.skin-step-pill.done{background:#f3eae2;color:var(--brown);border-color:#d8c6b4}
 .skin-progress{height:7px;background:#f0e9e1;border-radius:20px;overflow:hidden;margin:5px 0 25px}
-.skin-progress-bar{height:100%;width:0;background:var(--gold);transition:width .3s}
+.skin-progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--brown));transition:width .35s ease}
 .skin-step{display:none}
 .skin-step.active{display:block;animation:modalIn .25s ease}
 .skin-step h3{font-size:19px;color:var(--brown);margin:0 0 8px}
 .skin-step>p{font-size:12px;color:var(--muted);line-height:1.9;margin-bottom:20px}
 .skin-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.skin-option{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:#fffdf9;border-radius:13px;padding:14px;text-align:right;color:var(--brown);font-size:13px;line-height:1.6;transition:.2s}
+.skin-option{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:#fffdf9;border-radius:14px;padding:14px;text-align:right;color:var(--brown);font-size:13px;line-height:1.6;transition:.2s}
 .skin-option:hover{border-color:var(--gold);background:#faf4ed}
 .skin-option.selected{border:2px solid var(--gold);background:#f8f0e8}
 .skin-option input{accent-color:var(--gold);width:17px;height:17px;flex-shrink:0}
+.skin-consent-row{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:11px;color:var(--brown);line-height:1.8;text-align:right;cursor:pointer}
+.skin-consent-row input{accent-color:var(--gold);margin-top:4px;flex-shrink:0}
 .skin-photo-box{border:1px dashed #cdbba8;background:#fcf9f5;border-radius:17px;padding:20px;text-align:center}
 .skin-photo-icon{font-size:38px;margin-bottom:10px}
 .skin-photo-box p{font-size:12px;line-height:1.9;color:var(--muted)}
@@ -151,20 +156,39 @@ header{position:sticky;top:0;z-index:50;background:#fffdf9ed;backdrop-filter:blu
 .skin-back{background:#eee7df;color:var(--brown)}
 .skin-next:disabled{opacity:.45;cursor:not-allowed}
 .skin-result{display:none;margin-top:25px}
-.skin-result-card{background:#fcf9f5;border:1px solid var(--border);border-radius:17px;padding:20px;margin-bottom:15px}
-.skin-result-card h3{color:var(--brown);font-size:19px;margin:0 0 10px}
+.skin-result-card{background:linear-gradient(145deg,#fcf9f5,#f7f0e8);border:1px solid #e4d5c4;border-radius:20px;padding:22px;margin-bottom:16px}
+.skin-result-card h3{color:var(--brown);font-size:20px;margin:0 0 10px}
 .skin-result-card p{color:var(--muted);font-size:12px;line-height:2;margin:7px 0}
 .skin-result-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
-.skin-result-tags span{background:#efe4d9;color:#755e4a;padding:7px 11px;border-radius:20px;font-size:11px}
-.skin-recommendations{margin-top:22px}
-.skin-recommendations h3{color:var(--brown);font-size:17px}
-.skin-recommendations .products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.skin-result-tags span{background:#efe4d9;color:#755e4a;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold}
+.skin-confidence-box{background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px 15px;margin:12px 0;font-size:11px;line-height:1.9;color:var(--brown)}
+.skin-conflict-note{background:#fff4eb;border:1px solid #e6c6a8;color:#7b4f2b;border-radius:12px;padding:11px 13px;margin:10px 0;font-size:11px;line-height:1.9}
+.routine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.routine-card{background:#fff;border:1px solid #e6d8c8;border-radius:18px;padding:18px}
+.routine-card h4{margin:0 0 10px;color:var(--brown);font-size:15px;display:flex;align-items:center;gap:8px}
+.routine-card ol{margin:0;padding-right:18px;font-size:12px;line-height:2;color:var(--text)}
+.routine-notes{background:#f7f1ea;border-radius:14px;padding:14px 16px;margin-top:12px;font-size:11px;line-height:1.95;color:var(--brown)}
+.skin-export-bar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.skin-recommendations{margin-top:24px}
+.skin-recommendations h3{color:var(--brown);font-size:18px;margin-bottom:6px}
+.rec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.rec-card{background:#fff;border:1px solid #e6d8c8;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.rec-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.rec-card-img{height:165px;background:#f8f4ef;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.rec-card-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:10px}
+.rec-card-body{padding:14px;display:flex;flex-direction:column;flex:1}
+.rec-reason{background:#f8f2eb;border-right:3px solid var(--gold);padding:8px 10px;border-radius:8px;font-size:11px;line-height:1.75;color:var(--brown);margin:8px 0}
+.rec-card-footer{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .skin-disclaimer{font-size:10px;color:var(--muted);line-height:1.9;margin-top:18px}
-.skin-reset{border:1px solid var(--border);background:white;color:var(--brown);border-radius:25px;padding:11px 18px;font-size:12px;margin-top:15px}
+.skin-reset{border:1px solid var(--border);background:white;color:var(--brown);border-radius:25px;padding:11px 18px;font-size:12px}
 body.dark-mode .skin-section{background:#201d1a}
-body.dark-mode .skin-panel,body.dark-mode .skin-option,body.dark-mode .skin-photo-box,body.dark-mode .skin-result-card{background:#24211f;color:#f2e9df;border-color:#51463d}
-body.dark-mode .skin-step h3,body.dark-mode .skin-result-card h3,body.dark-mode .skin-recommendations h3{color:#e8d6c5}
+body.dark-mode .skin-panel,body.dark-mode .skin-option,body.dark-mode .skin-photo-box,body.dark-mode .skin-result-card,body.dark-mode .skin-confidence-box,body.dark-mode .routine-card,body.dark-mode .rec-card{background:#24211f;color:#f2e9df;border-color:#51463d}
+body.dark-mode .routine-notes,.rec-reason{background:#302b27;color:#e8d6c5}
+body.dark-mode .skin-step-pill{background:#302b27;color:#d4c5b8;border-color:#51463d}
+body.dark-mode .skin-step-pill.active{background:#d5b58e;color:#24211f;border-color:#d5b58e}
+body.dark-mode .skin-step h3,body.dark-mode .skin-result-card h3,body.dark-mode .skin-recommendations h3,body.dark-mode .skin-consent-row,body.dark-mode .routine-card h4{color:#e8d6c5}
 body.dark-mode .skin-privacy{background:#302b27;color:#d4c5b8}
+body.dark-mode .skin-conflict-note{background:#3b2d22;border-color:#78583e;color:#f2d4b8}
 body.dark-mode .skin-option.selected{background:#40352d;border-color:#d5b58e}
 body.dark-mode .skin-photo-btn.secondary,body.dark-mode .skin-reset{background:#302b27;color:#f2e9df;border-color:#51463d}
 
@@ -316,6 +340,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 /* MOBILE */
 @media(max-width:850px){
 .products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nav-links{gap:12px}
 }
 @media(max-width:650px){
@@ -364,9 +389,8 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 .tracking-input-row{flex-direction:column}
 .tracking-input-row button{width:100%}
 .skin-panel{padding:17px}
-.skin-options{grid-template-columns:1fr}
+.skin-options,.routine-grid,.rec-grid{grid-template-columns:1fr}
 .skin-intro h2{font-size:25px}
-.skin-recommendations .products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .skin-actions button{padding:12px 17px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -427,10 +451,20 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 <div class="skin-intro">
 <div class="eyebrow">GLOW CARE SKIN ANALYZER</div>
 <h2>اكتشفي احتياجات بشرتك ✨</h2>
-<p>أجيبي عن أسئلة بسيطة حول بشرتك، ويمكنك إضافة صورة اختيارية للمساعدة في مراجعة مظهرها بنفسك. سنعرض لك إرشادات أولية ومنتجات من متجر Glow Care قد تناسب احتياجاتك.</p>
+<p>أجيبي عن أسئلة دقيقة ومترابطة حول بشرتك، ويمكنك إضافة صورة اختيارية بعد موافقتك للمساعدة في مراجعة مظهرها بنفسك. سنعرض لك تحليلاً إرشادياً، روتيناً صباحياً ومسائياً، وترشيحات من متجر Glow Care مع توضيح سبب اختيار كل منتج.</p>
 </div>
 
 <div class="skin-panel">
+<div class="skin-steps-nav" id="skinStepsNav" aria-label="خطوات محلل البشرة">
+<button type="button" class="skin-step-pill active" data-goto="0">1. النوع</button>
+<button type="button" class="skin-step-pill" data-goto="1">2. المشكلات</button>
+<button type="button" class="skin-step-pill" data-goto="2">3. بعد الغسل</button>
+<button type="button" class="skin-step-pill" data-goto="3">4. الحساسية</button>
+<button type="button" class="skin-step-pill" data-goto="4">5. المقشرات</button>
+<button type="button" class="skin-step-pill" data-goto="5">6. الشمس</button>
+<button type="button" class="skin-step-pill" data-goto="6">7. الهدف</button>
+<button type="button" class="skin-step-pill" data-goto="7">8. الصورة</button>
+</div>
 <div class="skin-progress"><div class="skin-progress-bar" id="skinProgressBar"></div></div>
 
 <div id="skinQuestions">
@@ -450,7 +484,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 
 <div class="skin-step" data-step="1">
 <h3>2. ما أكثر شيء يزعجك في بشرتك؟</h3>
-<p>يمكنك اختيار أكثر من إجابة.</p>
+<p>يمكنك اختيار أكثر من إجابة. إذا اخترتِ «لا توجد مشكلة محددة» فلا تدمجيها مع مشكلة أخرى.</p>
 <div class="skin-options">
 <label class="skin-option"><input type="checkbox" name="skinConcern" value="acne"> الحبوب والبثور</label>
 <label class="skin-option"><input type="checkbox" name="skinConcern" value="spots"> البقع والتصبغات</label>
@@ -466,7 +500,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 
 <div class="skin-step" data-step="2">
 <h3>3. كيف تشعر بشرتك بعد غسل الوجه؟</h3>
-<p>اختاري الإجابة الأقرب لما تلاحظينه عادةً.</p>
+<p>اختاري الإجابة الأقرب لما تلاحظينه عادةً بعد 15–30 دقيقة من الغسل.</p>
 <div class="skin-options">
 <label class="skin-option"><input type="radio" name="afterWash" value="tight"> مشدودة وجافة</label>
 <label class="skin-option"><input type="radio" name="afterWash" value="oily"> دهنية أو لامعة</label>
@@ -477,7 +511,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 
 <div class="skin-step" data-step="3">
 <h3>4. كيف تتفاعل بشرتك مع المنتجات الجديدة؟</h3>
-<p>هذا السؤال يساعدنا على فهم مدى حاجتك إلى روتين لطيف.</p>
+<p>هذا السؤال يساعدنا على تقييم حاجتك لحاجز حماية لطيف وتجنب المكونات المهيجة.</p>
 <div class="skin-options">
 <label class="skin-option"><input type="radio" name="sensitivity" value="often"> غالباً يحدث تهيج أو احمرار</label>
 <label class="skin-option"><input type="radio" name="sensitivity" value="sometimes"> أحياناً تتفاعل</label>
@@ -487,7 +521,29 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 </div>
 
 <div class="skin-step" data-step="4">
-<h3>5. ما هدفك الأساسي من العناية؟</h3>
+<h3>5. هل تستخدمين حالياً مقشرات أو أحماض أو ريتينول؟</h3>
+<p>معرفة المكونات النشطة الحالية تمنع التوصيات المتعارضة أو إجهاد البشرة.</p>
+<div class="skin-options">
+<label class="skin-option"><input type="radio" name="activeUsage" value="none"> لا أستخدم أي مقشرات أو أحماض</label>
+<label class="skin-option"><input type="radio" name="activeUsage" value="occasional"> أحياناً (مرة أسبوعياً أو أقل)</label>
+<label class="skin-option"><input type="radio" name="activeUsage" value="frequent"> بانتظام (أكثر من مرتين أسبوعياً)</label>
+<label class="skin-option"><input type="radio" name="activeUsage" value="unsure"> غير متأكدة من مكونات منتجاتي</label>
+</div>
+</div>
+
+<div class="skin-step" data-step="5">
+<h3>6. ما مستوى تعرضك للشمس واستخدام واقي الشمس؟</h3>
+<p>التعرض للشمس دون حماية يؤثر مباشرة على التصبغات والخطوط الرفيعة والاحمرار.</p>
+<div class="skin-options">
+<label class="skin-option"><input type="radio" name="sunExposure" value="high_no_spf"> تعرض مباشر وواقي شمس غير منتظم</label>
+<label class="skin-option"><input type="radio" name="sunExposure" value="high_with_spf"> تعرض مباشر مع التزام بواقي الشمس</label>
+<label class="skin-option"><input type="radio" name="sunExposure" value="low"> أغلب وقتي داخل المنزل أو في الظل</label>
+<label class="skin-option"><input type="radio" name="sunExposure" value="unknown"> يختلف كثيراً ولا أتابع ذلك</label>
+</div>
+</div>
+
+<div class="skin-step" data-step="6">
+<h3>7. ما هدفك الأساسي من العناية؟</h3>
 <p>اختاري الهدف الذي تريدين التركيز عليه حالياً.</p>
 <div class="skin-options">
 <label class="skin-option"><input type="radio" name="skinGoal" value="hydration"> ترطيب البشرة</label>
@@ -499,24 +555,28 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 </div>
 </div>
 
-<div class="skin-step" data-step="5">
-<h3>6. صورة البشرة (اختيارية)</h3>
-<p>يمكنك التقاط صورة واضحة لوجهك أو اختيار صورة من جهازك. الصورة ليست شرطاً للحصول على النتيجة.</p>
+<div class="skin-step" data-step="7">
+<h3>8. صورة البشرة (اختيارية)</h3>
+<p>يمكنك التقاط صورة واضحة لوجهك أو اختيار صورة من جهازك بعد تأكيد الموافقة المحلية. الصورة ليست شرطاً للحصول على النتيجة.</p>
 <div class="skin-photo-box">
 <div class="skin-photo-icon">📷</div>
 <strong style="color:var(--brown);font-size:14px">أضيفي صورة اختيارية</strong>
 <p>يفضل التصوير بإضاءة طبيعية ومن دون فلاتر أو مكياج، مع تجنب الظلال القوية.</p>
+<label class="skin-consent-row">
+<input type="checkbox" id="skinPhotoConsent">
+<span>أوافق على عرض معاينة الصورة محلياً على جهازي فقط للمراجعة الذاتية، مع علمي أنه لا يتم رفعها إلى الخادم أو تشخيص أي حالة طبية منها.</span>
+</label>
 <div class="skin-photo-actions">
-<label class="skin-photo-btn" for="skinPhotoInput">📸 تصوير / اختيار صورة</label>
+<label class="skin-photo-btn" for="skinPhotoInput" onclick="return ensurePhotoConsent(event)">📸 تصوير / اختيار صورة</label>
 <button type="button" class="skin-photo-btn secondary" onclick="removeSkinPhoto()">حذف الصورة</button>
 </div>
 <input id="skinPhotoInput" type="file" accept="image/*" capture="user" style="display:none" onchange="handleSkinPhoto(event)">
 <img id="skinPhotoPreview" class="skin-photo-preview" alt="معاينة صورة البشرة">
-<div id="skinPhotoStatus" style="font-size:11px;color:var(--muted)"></div>
+<div id="skinPhotoStatus" style="font-size:11px;color:var(--muted)">لم تتم إضافة صورة.</div>
 </div>
 <div class="skin-privacy">
 <strong>🔒 خصوصية صورتك مهمة لدينا</strong><br>
-الصورة اختيارية، وتُعرض معاينتها على جهازك فقط. لا يقوم هذا المحلّل برفع الصورة إلى الموقع أو Supabase أو إرسالها إلى واتساب، ولا يتم حفظها في حساب أو قاعدة بيانات. يمكنك حذفها في أي وقت. احرصي على عدم إظهار أشخاص آخرين أو معلومات شخصية في الصورة.
+الصورة اختيارية، وتُعرض معاينتها على جهازك فقط بعد موافقتك. لا يقوم هذا المحلّل برفع الصورة إلى الموقع أو Supabase أو إرسالها إلى واتساب، ولا يتم حفظها في حساب أو قاعدة بيانات. يمكنك حذفها في أي وقت. احرصي على عدم إظهار أشخاص آخرين أو معلومات شخصية في الصورة.
 </div>
 </div>
 
@@ -529,13 +589,20 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 
 <div class="skin-result" id="skinResult">
 <div class="skin-result-card" id="skinResultSummary"></div>
+<div id="skinRoutineContainer"></div>
+
+<div class="skin-export-bar">
+<button type="button" class="tool-btn" onclick="copySkinReport()">📋 نسخ ملخص التحليل والروتين</button>
+<a id="skinWhatsappShare" class="tool-btn" target="_blank" rel="noopener">💬 مشاركة الملخص عبر واتساب (بدون صورة)</a>
+<button type="button" class="skin-reset" onclick="resetSkinAnalyzer()">إعادة الاختبار ↻</button>
+</div>
+
 <div class="skin-recommendations">
 <h3>منتجات من Glow Care قد تناسب احتياجاتك ❤️</h3>
-<p style="font-size:11px;color:var(--muted);line-height:1.9">الاقتراحات التالية مبنية على إجاباتك وأسماء المنتجات وأوصافها وتصنيفاتها المتاحة في المتجر.</p>
-<div class="products-grid" id="skinRecommendedProducts"></div>
+<p style="font-size:11px;color:var(--muted);line-height:1.9">الترشيحات مبنية على الكلمات والمعلومات الموجودة فعلياً في أسماء وأوصاف وتصنيفات المنتجات المتوفرة في المتجر مع توضيح سبب اختيار كل منتج.</p>
+<div class="rec-grid" id="skinRecommendedProducts"></div>
 </div>
 <p class="skin-disclaimer">تنبيه: هذه النتيجة إرشادية عامة وليست تشخيصاً طبياً، ولا يتم تحليل الصورة بواسطة ذكاء اصطناعي. لا يمكن تحديد الأمراض الجلدية من خلال هذا الاختبار. اختبري أي منتج جديد على مساحة صغيرة أولاً، وتوقفي عن استخدامه عند حدوث تهيج. في حال وجود أعراض شديدة أو مستمرة، راجعي طبيب جلدية.</p>
-<button type="button" class="skin-reset" onclick="resetSkinAnalyzer()">إعادة الاختبار ↻</button>
 </div>
 
 </div>
@@ -638,7 +705,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 <details class="faq-item"><summary>كيف أتابع طلبي بعد إرساله؟</summary><p>اضغط على زر «طلباتي» وأدخل رمز المتابعة الذي حصلت عليه بعد إتمام الطلب. يمكنك أيضاً استخدام الرمز من جهاز آخر.</p></details>
 <details class="faq-item"><summary>هل الأسعار المعروضة بالدولار؟</summary><p>نعم، الأسعار المعروضة في المتجر بالدولار الأمريكي.</p></details>
 <details class="faq-item"><summary>هل محلل البشرة يشخّص الأمراض الجلدية؟</summary><p>لا، محلل البشرة يقدم إرشادات عامة اعتماداً على إجاباتك، ولا يقدم تشخيصاً طبياً أو تحليلاً آلياً للصورة.</p></details>
-<details class="faq-item"><summary>هل يتم رفع صورتي عند استخدام محلل البشرة؟</summary><p>لا. الصورة اختيارية وتبقى على جهازك للمعاينة فقط، ولا يتم رفعها إلى قاعدة بيانات المتجر أو إرسالها إلى أي جهة من خلال المحلّل.</p></details>
+<details class="faq-item"><summary>هل يتم رفع صورتي عند استخدام محلل البشرة؟</summary><p>لا. الصورة اختيارية وتبقى على جهازك للمعاينة فقط بعد موافقتك، ولا يتم رفعها إلى قاعدة بيانات المتجر أو إرسالها إلى أي جهة من خلال المحلّل.</p></details>
 </div>
 </section>
 
@@ -792,6 +859,7 @@ let showingFavorites=false;
 let selectedReviewProduct=null;
 let productReviewStats={};
 let searchTimer=null;
+let lastSkinReportText="";
 
 const TRACKING_STORAGE_KEY="glowcare_order_tracking";
 
@@ -849,9 +917,9 @@ toast.classList.add("show");
 setTimeout(()=>toast.classList.remove("show"),2400);
 }
 
-/* SKIN ANALYZER */
+/* SKIN ANALYZER - STAGES 1 TO 4 */
 let currentSkinStep=0;
-const totalSkinSteps=6;
+const totalSkinSteps=8;
 let skinPhotoObjectURL=null;
 
 function getSkinAnswer(name){
@@ -870,8 +938,40 @@ label.classList.toggle("selected",!!input?.checked);
 });
 }
 
+function updateSkinStepsNav(){
+document.querySelectorAll("#skinStepsNav .skin-step-pill").forEach(pill=>{
+const stepIdx=Number(pill.dataset.goto);
+pill.classList.toggle("active",stepIdx===currentSkinStep);
+pill.classList.toggle("done",stepIdx<currentSkinStep);
+});
+}
+
+document.querySelectorAll("#skinStepsNav .skin-step-pill").forEach(pill=>{
+pill.addEventListener("click",()=>{
+const target=Number(pill.dataset.goto);
+if(target<=currentSkinStep){
+currentSkinStep=target;
+showSkinStep();
+return;
+}
+if(validateSkinStep()){
+currentSkinStep=target;
+showSkinStep();
+}
+});
+});
+
 document.querySelectorAll(".skin-options input").forEach(input=>{
 input.addEventListener("change",()=>{
+if(input.name==="skinConcern"){
+const allConcerns=[...document.querySelectorAll('input[name="skinConcern"]')];
+if(input.value==="none"&&input.checked){
+allConcerns.forEach(item=>{if(item!==input)item.checked=false;});
+}else if(input.value!=="none"&&input.checked){
+const noneInput=allConcerns.find(item=>item.value==="none");
+if(noneInput)noneInput.checked=false;
+}
+}
 updateSkinOptionStyles();
 if(input.type==="radio"){
 const group=document.querySelectorAll('input[name="'+input.name+'"]');
@@ -889,6 +989,7 @@ step.classList.toggle("active",index===currentSkinStep);
 document.getElementById("skinProgressBar").style.width=((currentSkinStep+1)/totalSkinSteps*100)+"%";
 document.getElementById("skinBackBtn").style.visibility=currentSkinStep===0?"hidden":"visible";
 document.getElementById("skinNextBtn").textContent=currentSkinStep===totalSkinSteps-1?"عرض النتيجة ✨":"التالي ←";
+updateSkinStepsNav();
 }
 
 function validateSkinStep(){
@@ -897,8 +998,10 @@ const requiredGroups={
 1:[],
 2:["afterWash"],
 3:["sensitivity"],
-4:["skinGoal"],
-5:[]
+4:["activeUsage"],
+5:["sunExposure"],
+6:["skinGoal"],
+7:[]
 };
 const required=requiredGroups[currentSkinStep]||[];
 for(const name of required){
@@ -938,7 +1041,23 @@ showSkinStep();
 }
 }
 
+function ensurePhotoConsent(event){
+const consent=document.getElementById("skinPhotoConsent");
+if(!consent?.checked){
+if(event)event.preventDefault();
+showToast("يرجى تفعيل الموافقة على المعاينة المحلية للصورة أولاً");
+return false;
+}
+return true;
+}
+
 function handleSkinPhoto(event){
+const consent=document.getElementById("skinPhotoConsent");
+if(!consent?.checked){
+showToast("تم إلغاء إضافة الصورة لعدم تفعيل الموافقة المحلية");
+event.target.value="";
+return;
+}
 const file=event.target.files?.[0];
 if(!file)return;
 
@@ -959,7 +1078,7 @@ skinPhotoObjectURL=URL.createObjectURL(file);
 const preview=document.getElementById("skinPhotoPreview");
 preview.src=skinPhotoObjectURL;
 preview.style.display="block";
-document.getElementById("skinPhotoStatus").textContent="تم اختيار الصورة. ستبقى على جهازك ولن يتم رفعها.";
+document.getElementById("skinPhotoStatus").textContent="تم اختيار الصورة وعرضها محلياً على جهازك فقط. لن يتم رفعها إلى الخادم.";
 }
 
 function removeSkinPhoto(){
@@ -991,10 +1110,10 @@ function getSkinConcernLabels(concerns){
 const labels={
 acne:"الحبوب والبثور",
 spots:"البقع والتصبغات",
-dryness:"الجفاف",
+dryness:"الجفاف والتقشر",
 oil:"الدهون واللمعان",
 pores:"مظهر المسام",
-dullness:"البهتان",
+dullness:"البهتان وفقدان النضارة",
 wrinkles:"الخطوط الرفيعة",
 redness:"الاحمرار والتهيج",
 none:"لا توجد مشكلة محددة"
@@ -1002,8 +1121,43 @@ none:"لا توجد مشكلة محددة"
 return concerns.map(item=>labels[item]||item);
 }
 
-function getSkinGuidance(answers){
-const type=answers.type;
+function analyzeSkinProfile(answers){
+let confidenceScore=100;
+const limitations=[];
+const conflicts=[];
+
+if(answers.type==="unknown"){confidenceScore-=25;limitations.push("نوع البشرة غير محدد بوضوح.");}
+if(answers.sensitivity==="unknown"){confidenceScore-=15;limitations.push("مدى حساسية البشرة للمنتجات الجديدة غير محدد.");}
+if(answers.activeUsage==="unsure"){confidenceScore-=15;limitations.push("لم يتم تأكيد مكونات المقشرات أو الأحماض المستخدمة حالياً.");}
+if(answers.sunExposure==="unknown"){confidenceScore-=10;limitations.push("مستوى التعرض اليومي للشمس غير محدد.");}
+if(!skinPhotoObjectURL){limitations.push("لم تُضف صورة اختيارية للمراجعة الذاتية.");}
+
+if(answers.type==="oily"&&answers.afterWash==="tight"){
+conflicts.push("اخترتِ بشرة دهنية مع شعور بالشد بعد الغسل؛ قد يكون الغسول الحالي قاسياً أو يوجد جفاف سطحي مصاحب للدهون.");
+}
+if(answers.concerns.includes("none")&&answers.goal!=="gentle"){
+conflicts.push("اخترتِ «لا توجد مشكلة محددة» مع هدف عناية محدد؛ سنعتمد على الإجابات معاً دون افتراض مشكلة مرضية.");
+}
+if(answers.afterWash==="irritated"&&answers.sensitivity==="rarely"){
+conflicts.push("تظهر إجاباتك انزعاجاً بعد الغسل رغم اختيار «نادراً ما تتفاعل»؛ سنعطي أولوية للّطف والأمان.");
+}
+
+const isSensitiveProfile=answers.type==="sensitive"||answers.sensitivity==="often"||answers.afterWash==="irritated"||answers.concerns.includes("redness");
+const resolvedType=answers.type==="unknown"&&answers.afterWash==="tight"?"dry":(answers.type==="unknown"&&answers.afterWash==="oily"?"oily":answers.type);
+const confidenceLevel=confidenceScore>=75?"مرتفعة نسبياً":confidenceScore>=50?"متوسطة":"أولية (تحتاج متابعة)";
+
+return {
+resolvedType,
+isSensitiveProfile,
+confidenceScore:Math.max(25,confidenceScore),
+confidenceLevel,
+limitations,
+conflicts
+};
+}
+
+function getSkinGuidance(answers,profile){
+const type=profile.resolvedType;
 const concerns=answers.concerns;
 const guidance=[];
 
@@ -1013,7 +1167,7 @@ guidance.push("قد تستفيد بشرتك من منظف لطيف وترطيب 
 guidance.push("ركزي على الترطيب المنتظم واختيار منظف لطيف، وتجنبي المنتجات القاسية والماء شديد السخونة.");
 }else if(type==="combination"){
 guidance.push("اختاري روتيناً متوازناً، ويمكنك الاهتمام بترطيب المناطق الجافة دون إثقال المناطق الدهنية.");
-}else if(type==="sensitive"){
+}else if(profile.isSensitiveProfile){
 guidance.push("ابدئي بمنتجات قليلة ولطيفة وخالية من العطور قدر الإمكان، واختبري المنتج على منطقة صغيرة أولاً.");
 }else if(type==="normal"){
 guidance.push("حافظي على روتين بسيط ومتوازن يشمل التنظيف والترطيب والحماية من الشمس.");
@@ -1024,33 +1178,80 @@ guidance.push("ابدئي بروتين بسيط وراقبي استجابة بش
 if(concerns.includes("acne")){
 guidance.push("للبشرة المعرضة للحبوب، تجنبي عصر البثور أو إدخال عدة مكونات فعالة في الوقت نفسه.");
 }
-if(concerns.includes("spots")){
-guidance.push("للعناية بمظهر البقع، تعتبر الحماية اليومية من الشمس خطوة مهمة، ولا تتوقعي نتائج فورية.");
+if(concerns.includes("spots")||answers.sunExposure==="high_no_spf"){
+guidance.push("للعناية بمظهر البقع والحد من تفاقمها، تعتبر الحماية اليومية من الشمس خطوة أساسية، ولا تتوقعي نتائج فورية.");
 }
-if(concerns.includes("dryness")){
+if(concerns.includes("dryness")||answers.afterWash==="tight"){
 guidance.push("استخدمي مرطباً مناسباً بانتظام، وقللي من المقشرات القوية إذا كان هناك تقشر أو شد.");
 }
 if(concerns.includes("oil")){
 guidance.push("استخدمي منتجات لطيفة ولا تحاولي إزالة كل زيوت البشرة؛ فالتنظيف القاسي قد يزيد الانزعاج.");
 }
-if(concerns.includes("redness")||answers.sensitivity==="often"){
+if(profile.isSensitiveProfile){
 guidance.push("إذا كان الاحمرار أو التهيج متكرراً، أوقفي المنتجات التي تسبب الانزعاج وراجعي طبيب جلدية عند استمرار الأعراض.");
+}
+if(answers.activeUsage==="frequent"&&profile.isSensitiveProfile){
+guidance.push("الاستخدام المتكرر للمقشرات أو الأحماض مع حساسية البشرة قد يضعف الحاجز الواقي؛ يُنصح بمراجعة مختص.");
 }
 if(concerns.includes("wrinkles")){
 guidance.push("الحماية من الشمس والترطيب المنتظم من أساسيات العناية بمظهر الخطوط الرفيعة.");
 }
-if(answers.afterWash==="tight"){
-guidance.push("الشعور بالشد بعد الغسل قد يشير إلى أن المنظف قاسٍ أو أن الترطيب غير كافٍ.");
-}
-if(answers.afterWash==="irritated"){
-guidance.push("اختاري منظفاً لطيفاً وتجنبي تجربة أكثر من منتج جديد في وقت واحد.");
-}
-return guidance;
+return [...new Set(guidance)];
 }
 
-function getSkinProductKeywords(answers){
+function buildDailyRoutines(answers,profile){
+const morning=[];
+const evening=[];
+const notes=[];
+
+morning.push(profile.isSensitiveProfile
+?"غسول لطيف جداً أو شطف بالماء الفاتر لتجنب إجهاد الحاجز."
+:"تنظيف لطيف يزيل إفرازات الليل دون تجفيف مفرط.");
+
+if(answers.goal==="brightening"||answers.concerns.includes("dullness")||answers.concerns.includes("spots")){
+morning.push(profile.isSensitiveProfile
+?"خطوة نضارة اختيارية بتركيز لطيف بعد اختبار التحسس."
+:"سيروم أو عناية داعمة للنضارة وتوحيد المظهر حسب المتوفر في المتجر.");
+}
+
+morning.push(profile.resolvedType==="oily"
+?"مرطب خفيف سريع الامتصاص يناسب البشرة الدهنية."
+:"مرطب مناسب لنوع البشرة لدعم حاجز الترطيب.");
+
+if(answers.sunExposure==="high_no_spf"||answers.concerns.includes("spots")||answers.concerns.includes("wrinkles")){
+morning.push("واقي شمس يومي واسع الطيف (أولوية قصوى للحد من التصبغات والخطوط).");
+}else{
+morning.push("واقي شمس عند الخروج أو التعرض المباشر للشمس.");
+}
+
+evening.push(answers.activeUsage==="frequent"
+?"إزالة المكياج أو واقي الشمس بلطف ثم غسول متوازن."
+:"تنظيف لطيف لإزالة الشوائب اليومية.");
+
+if(answers.activeUsage==="frequent"&&profile.isSensitiveProfile){
+evening.push("تهدئة وتأجيل المقشرات أو الأحماض مؤقتاً حتى يهدأ التهيج.");
+}else if(answers.goal==="acne"||answers.concerns.includes("acne")){
+evening.push("عناية مستهدفة للحبوب بالتدريج دون دمج أكثر من منتج نشط في الليلة نفسها.");
+}else{
+evening.push("عناية داعمة حسب الهدف (ترطيب أو نضارة أو توازن).");
+}
+
+evening.push("مرطب ليلي مغذٍ يركز على ترميم الشعور بالراحة.");
+
+notes.push("قاعدة الأمان: أدخلي منتجاً جديداً واحداً كل 5–7 أيام مع اختبار على منطقة صغيرة.");
+if(answers.activeUsage==="frequent"){
+notes.push("تجنبي دمج المقشرات أو الأحماض مع منتجات قوية أخرى في نفس الجلسة.");
+}
+if(profile.isSensitiveProfile){
+notes.push("أولوية البشرة الحساسة هي البساطة وتقليل العطور والمهيجات المحتملة.");
+}
+
+return {morning,evening,notes};
+}
+
+function getSkinProductKeywords(answers,profile){
 const keywords=[];
-const type=answers.type;
+const type=profile.resolvedType;
 const concerns=answers.concerns;
 const goal=answers.goal;
 
@@ -1063,7 +1264,7 @@ keywords.push("دهنية","دهون","تنظيف","غسول","salicylic","ني�
 if(type==="combination"){
 keywords.push("مختلطة","توازن","نياسيناميد","niacinamide","مرطب","غسول");
 }
-if(type==="sensitive"||answers.sensitivity==="often"||concerns.includes("redness")||goal==="gentle"){
+if(profile.isSensitiveProfile||goal==="gentle"){
 keywords.push("حساسة","لطيف","تهدئة","ترميم","calming","sensitive","soothing","سيراميد","ceramide");
 }
 if(concerns.includes("acne")||goal==="acne"){
@@ -1086,30 +1287,73 @@ if(goal==="gentle")keywords.push("لطيف","حساسة","تهدئة","ترمي�
 return [...new Set(keywords.map(x=>x.toLowerCase()))];
 }
 
-function recommendSkinProducts(answers){
-const keywords=getSkinProductKeywords(answers);
+function recommendSkinProducts(answers,profile){
+const keywords=getSkinProductKeywords(answers,profile);
 const available=allProducts.filter(product=>Number(product.stock)>0);
 
 const scored=available.map(product=>{
-const text=[
-product.name,
-product.description,
-product.category
-].join(" ").toLowerCase();
+const nameLower=String(product.name||"").toLowerCase();
+const descLower=String(product.description||"").toLowerCase();
+const catLower=String(product.category||"").toLowerCase();
+const text=[nameLower,descLower,catLower].join(" ");
 
 let score=0;
+const matchedTerms=[];
+
 keywords.forEach(keyword=>{
-if(text.includes(keyword))score+=keyword.length>5?3:2;
+if(text.includes(keyword)){
+score+=keyword.length>5?3:2;
+if(matchedTerms.length<3)matchedTerms.push(keyword);
+}
 });
 
-if(answers.type==="sensitive"&&/تقشير قوي|peeling|strong acid/i.test(text))score-=5;
-return {product,score};
+if(profile.isSensitiveProfile&&/تقشير قوي|peeling|strong acid/i.test(text))score-=5;
+if(answers.activeUsage==="frequent"&&/تقشير|peeling|acid|retinol/i.test(text))score-=3;
+
+const reasonParts=[];
+if(matchedTerms.length){
+reasonParts.push(`يتطابق وصفه أو تصنيفه في المتجر مع كلمات: ${matchedTerms.join("، ")}.`);
+}
+if(product.category){
+reasonParts.push(`التصنيف: ${product.category}.`);
+}
+if(profile.isSensitiveProfile){
+reasonParts.push("تمت مراجعته لتجنب المقشرات القوية الظاهرة في الوصف.");
+}
+
+return {
+product,
+score,
+reason:reasonParts.join(" ")||"مرتبط بإجاباتك في المتجر."
+};
 }).filter(item=>item.score>0)
 .sort((a,b)=>b.score-a.score)
-.slice(0,6)
-.map(item=>item.product);
+.slice(0,6);
 
 return scored;
+}
+
+function createRecommendedCard(item){
+const product=item.product;
+const image=String(product.image_url||"").trim();
+const price=getProductPrice(product);
+const discount=discountPercent(product);
+return `
+<article class="rec-card">
+<div class="rec-card-img" onclick="openProductDetails('${escapeHTML(product.id)}')">
+${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:""}
+<div class="image-fallback" style="${image?"":"display:flex"}"><strong>GLOW CARE</strong><small>BEAUTY & CARE</small></div>
+</div>
+<div class="rec-card-body">
+<div class="product-category">${escapeHTML(product.category||"منتجاتنا")}</div>
+<h4 style="margin:0 0 6px;font-size:13px;color:var(--brown)">${escapeHTML(product.name)}</h4>
+<div class="rec-reason"><strong>سبب الترشيح:</strong> ${escapeHTML(item.reason)}</div>
+<div class="rec-card-footer">
+<span class="price">${formatPrice(price)} $ ${discount?`<span class="old-price">${formatPrice(product.price)} $</span>`:""}</span>
+<button type="button" class="add-btn" style="margin-top:0" onclick="addToCart('${escapeHTML(product.id)}')">إضافة إلى السلة</button>
+</div>
+</div>
+</article>`;
 }
 
 function generateSkinResult(){
@@ -1118,37 +1362,78 @@ type:getSkinAnswer("skinType"),
 concerns:getSkinChecked("skinConcern"),
 afterWash:getSkinAnswer("afterWash"),
 sensitivity:getSkinAnswer("sensitivity"),
+activeUsage:getSkinAnswer("activeUsage"),
+sunExposure:getSkinAnswer("sunExposure"),
 goal:getSkinAnswer("skinGoal")
 };
 
+const profile=analyzeSkinProfile(answers);
+const routines=buildDailyRoutines(answers,profile);
 const typeLabel=getSkinTypeLabel(answers.type);
+const resolvedLabel=getSkinTypeLabel(profile.resolvedType);
 const concernsLabels=getSkinConcernLabels(answers.concerns);
-const guidance=getSkinGuidance(answers);
+const guidance=getSkinGuidance(answers,profile);
 
 const result=document.getElementById("skinResultSummary");
 result.innerHTML=`
 <div class="eyebrow">YOUR SKIN CARE GUIDE</div>
 <h3>نتيجتك الإرشادية جاهزة ❤️</h3>
-<p>نوع البشرة حسب إجاباتك: <strong style="color:var(--brown)">${escapeHTML(typeLabel)}</strong></p>
+<p>نوع البشرة المختار: <strong style="color:var(--brown)">${escapeHTML(typeLabel)}</strong>${answers.type==="unknown"&&profile.resolvedType!=="unknown"?` (تقدير أولي بناءً على ما بعد الغسل: <strong style="color:var(--brown)">${escapeHTML(resolvedLabel)}</strong>)`:""}</p>
 <div class="skin-result-tags">
 ${concernsLabels.map(label=>`<span>${escapeHTML(label)}</span>`).join("")}
 </div>
+<div class="skin-confidence-box">
+<strong>درجة الثقة في التقييم: ${escapeHTML(profile.confidenceLevel)} (${profile.confidenceScore}%)</strong><br>
+${profile.limitations.length?`القيود والملاحظات: ${escapeHTML(profile.limitations.join(" "))}`:"تمت تغطية الأسئلة الأساسية بوضوح."}
+</div>
+${profile.conflicts.map(note=>`<div class="skin-conflict-note">⚠️ ${escapeHTML(note)}</div>`).join("")}
 <p><strong style="color:var(--brown)">إرشادات مناسبة لإجاباتك:</strong></p>
 ${guidance.map(item=>`<p>• ${escapeHTML(item)}</p>`).join("")}
-${skinPhotoObjectURL?'<p>📷 تمت إضافة صورة للمعاينة على جهازك فقط. لم يتم تحليل الصورة آلياً أو رفعها.</p>':'<p>لم تتم إضافة صورة، وهذا لا يؤثر على ظهور النتيجة.</p>'}
+${skinPhotoObjectURL?'<p>📷 تمت إضافة صورة للمعاينة على جهازك فقط بعد موافقتك. لم يتم تحليل الصورة آلياً أو رفعها.</p>':'<p>لم تتم إضافة صورة، وهذا لا يؤثر على ظهور النتيجة.</p>'}
 `;
 
-const recommendations=recommendSkinProducts(answers);
+document.getElementById("skinRoutineContainer").innerHTML=`
+<div class="routine-grid">
+<div class="routine-card">
+<h4>☀️ الروتين الصباحي المقترح</h4>
+<ol>${routines.morning.map(step=>`<li>${escapeHTML(step)}</li>`).join("")}</ol>
+</div>
+<div class="routine-card">
+<h4>🌙 الروتين المسائي المقترح</h4>
+<ol>${routines.evening.map(step=>`<li>${escapeHTML(step)}</li>`).join("")}</ol>
+</div>
+</div>
+<div class="routine-notes">
+<strong>ملاحظات السلامة والتطبيق:</strong><br>
+${routines.notes.map(n=>`• ${escapeHTML(n)}`).join("<br>")}
+</div>`;
+
+const recommendations=recommendSkinProducts(answers,profile);
 const recommendationGrid=document.getElementById("skinRecommendedProducts");
 
 if(recommendations.length){
-recommendationGrid.innerHTML=recommendations.map(createProductCard).join("");
+recommendationGrid.innerHTML=recommendations.map(createRecommendedCard).join("");
 }else{
 recommendationGrid.innerHTML=`
 <div class="empty">
 لم نعثر حالياً على منتجات متوفرة تطابق الكلمات المرتبطة بإجاباتك بشكل واضح.<br>
 يمكنك تصفح <a href="#products" style="color:var(--gold);font-weight:bold">جميع منتجات Glow Care</a> أو التواصل معنا للمساعدة في الاختيار.
 </div>`;
+}
+
+lastSkinReportText=[
+"ملخص تحليل البشرة - Glow Care",
+`النوع: ${typeLabel}`,
+`المشكلات: ${concernsLabels.join("، ")}`,
+`درجة الثقة: ${profile.confidenceLevel} (${profile.confidenceScore}%)`,
+"الروتين الصباحي: "+routines.morning.join(" | "),
+"الروتين المسائي: "+routines.evening.join(" | "),
+"ملاحظة: لا يتم إرسال الصور عبر هذا الرابط."
+].join("\n");
+
+const waShare=document.getElementById("skinWhatsappShare");
+if(waShare){
+waShare.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lastSkinReportText);
 }
 
 document.getElementById("skinQuestions").style.display="none";
@@ -1158,13 +1443,27 @@ document.getElementById("skinProgressBar").style.width="100%";
 document.getElementById("skinResult").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+async function copySkinReport(){
+if(!lastSkinReportText){showToast("أكملي التحليل أولاً");return;}
+try{
+await navigator.clipboard.writeText(lastSkinReportText);
+showToast("تم نسخ ملخص التحليل والروتين");
+}catch{
+showToast("تعذر النسخ التلقائي من هذا المتصفح");
+}
+}
+
 function resetSkinAnalyzer(){
-document.querySelectorAll("#skinQuestions input").forEach(input=>input.checked=false);
+document.querySelectorAll("#skinQuestions input").forEach(input=>{
+if(input.type==="checkbox"||input.type==="radio")input.checked=false;
+});
 removeSkinPhoto();
+lastSkinReportText="";
 currentSkinStep=0;
 document.getElementById("skinQuestions").style.display="block";
 document.getElementById("skinActions").style.display="flex";
 document.getElementById("skinResult").style.display="none";
+document.getElementById("skinRoutineContainer").innerHTML="";
 document.getElementById("skinRecommendedProducts").innerHTML="";
 updateSkinOptionStyles();
 showSkinStep();
