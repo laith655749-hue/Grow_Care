@@ -105,6 +105,7 @@ header{position:sticky;top:0;z-index:50;background:#fffdf9ed;backdrop-filter:blu
 .product-category{font-size:10px;color:var(--gold);margin-bottom:8px}
 .product-info h3{font-size:14px;color:var(--brown);margin:0 0 8px;line-height:1.6}
 .product-description{font-size:11px;color:var(--muted);line-height:1.8;min-height:40px}
+.product-ingredients{font-size:10px;color:var(--brown);background:#f8f4ef;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.65;overflow-wrap:anywhere}
 .product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
 .price{color:var(--gold);font-weight:bold;font-size:16px}
 .stock-label{font-size:10px;color:#64846c}
@@ -191,6 +192,7 @@ body.dark-mode .skin-privacy{background:#302b27;color:#d4c5b8}
 body.dark-mode .skin-conflict-note{background:#3b2d22;border-color:#78583e;color:#f2d4b8}
 body.dark-mode .skin-option.selected{background:#40352d;border-color:#d5b58e}
 body.dark-mode .skin-photo-btn.secondary,body.dark-mode .skin-reset{background:#302b27;color:#f2e9df;border-color:#51463d}
+body.dark-mode .product-ingredients{background:#302b27;color:#e8d6c5}
 
 /* ABOUT */
 .about{background:#f3ece5}
@@ -276,6 +278,7 @@ footer p{font-size:12px;color:#e5d9cd;line-height:1.8}
 .product-detail-image img{width:100%;height:330px;object-fit:contain;padding:15px}
 .product-detail-info h2{font-size:25px;color:var(--brown);line-height:1.5;margin:12px 0}
 .product-detail-info p{font-size:13px;color:var(--muted);line-height:2}
+.detail-ingredients{background:#f8f4ef;border-radius:12px;padding:11px 13px;margin:12px 0;font-size:12px;line-height:1.85;color:var(--brown);overflow-wrap:anywhere}
 .detail-price{font-size:25px;color:var(--gold);font-weight:bold;margin:17px 0}
 .detail-meta{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
 .detail-meta span{background:var(--cream);padding:8px 11px;border-radius:9px;font-size:11px;color:var(--brown)}
@@ -329,6 +332,7 @@ body.dark-mode .product-card,body.dark-mode .feature,body.dark-mode .delivery-ca
 body.dark-mode .product-info h3,body.dark-mode .section-head h2,body.dark-mode .about-card h2,body.dark-mode .drawer-head h2,body.dark-mode .product-detail-info h2,body.dark-mode .tracking-order-head strong{color:#e8d6c5}
 body.dark-mode .nav-btn,body.dark-mode .tool-btn,body.dark-mode .sort-wrap select,body.dark-mode .search-wrap input,body.dark-mode .category-btn{background:#302b27;color:#f2e9df}
 body.dark-mode .product-image,body.dark-mode .product-detail-image{background:#302b27}
+body.dark-mode .detail-ingredients{background:#302b27;color:#e8d6c5}
 body.dark-mode .checkout-modal input,body.dark-mode .checkout-modal textarea,body.dark-mode .review-input,body.dark-mode .tracking-input-row input{background:#302b27;color:#f2e9df;border-color:#51463d}
 body.dark-mode .clear-btn{background:#302b27;color:#e8b2aa}
 body.dark-mode .empty{background:#24211f;color:#b8aaa0}
@@ -599,7 +603,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 
 <div class="skin-recommendations">
 <h3>منتجات من Glow Care قد تناسب احتياجاتك ❤️</h3>
-<p style="font-size:11px;color:var(--muted);line-height:1.9">الترشيحات مبنية على الكلمات والمعلومات الموجودة فعلياً في أسماء وأوصاف وتصنيفات المنتجات المتوفرة في المتجر مع توضيح سبب اختيار كل منتج.</p>
+<p style="font-size:11px;color:var(--muted);line-height:1.9">الترشيحات مبنية على المكونات والكلمات والمعلومات الموجودة فعلياً في أسماء وأوصاف ومكونات وتصنيفات المنتجات المتوفرة في المتجر مع توضيح سبب اختيار كل منتج.</p>
 <div class="rec-grid" id="skinRecommendedProducts"></div>
 </div>
 <p class="skin-disclaimer">تنبيه: هذه النتيجة إرشادية عامة وليست تشخيصاً طبياً، ولا يتم تحليل الصورة بواسطة ذكاء اصطناعي. لا يمكن تحديد الأمراض الجلدية من خلال هذا الاختبار. اختبري أي منتج جديد على مساحة صغيرة أولاً، وتوقفي عن استخدامه عند حدوث تهيج. في حال وجود أعراض شديدة أو مستمرة، راجعي طبيب جلدية.</p>
@@ -628,7 +632,7 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 </div>
 <div class="search-wrap">
 <span class="search-icon">⌕</span>
-<input id="searchInput" type="search" placeholder="ابحث عن اسم المنتج أو التصنيف..." oninput="handleSearch()">
+<input id="searchInput" type="search" placeholder="ابحث عن اسم المنتج أو التصنيف أو المكونات..." oninput="handleSearch()">
 <button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="مسح البحث">×</button>
 </div>
 <div class="categories" id="categories"></div>
@@ -1294,15 +1298,16 @@ const available=allProducts.filter(product=>Number(product.stock)>0);
 const scored=available.map(product=>{
 const nameLower=String(product.name||"").toLowerCase();
 const descLower=String(product.description||"").toLowerCase();
+const ingLower=String(product.ingredients||"").toLowerCase();
 const catLower=String(product.category||"").toLowerCase();
-const text=[nameLower,descLower,catLower].join(" ");
+const text=[nameLower,descLower,ingLower,catLower].join(" ");
 
 let score=0;
 const matchedTerms=[];
 
 keywords.forEach(keyword=>{
 if(text.includes(keyword)){
-score+=keyword.length>5?3:2;
+score+=ingLower.includes(keyword)?4:(keyword.length>5?3:2);
 if(matchedTerms.length<3)matchedTerms.push(keyword);
 }
 });
@@ -1312,13 +1317,16 @@ if(answers.activeUsage==="frequent"&&/تقشير|peeling|acid|retinol/i.test(tex
 
 const reasonParts=[];
 if(matchedTerms.length){
-reasonParts.push(`يتطابق وصفه أو تصنيفه في المتجر مع كلمات: ${matchedTerms.join("، ")}.`);
+reasonParts.push(`يتطابق في المكونات أو الوصف أو التصنيف مع: ${matchedTerms.join("، ")}.`);
+}
+if(product.ingredients){
+reasonParts.push(`المكونات: ${product.ingredients}.`);
 }
 if(product.category){
 reasonParts.push(`التصنيف: ${product.category}.`);
 }
 if(profile.isSensitiveProfile){
-reasonParts.push("تمت مراجعته لتجنب المقشرات القوية الظاهرة في الوصف.");
+reasonParts.push("تمت مراجعته لتجنب المقشرات القوية الظاهرة في الوصف أو المكونات.");
 }
 
 return {
@@ -1347,6 +1355,7 @@ ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loadi
 <div class="rec-card-body">
 <div class="product-category">${escapeHTML(product.category||"منتجاتنا")}</div>
 <h4 style="margin:0 0 6px;font-size:13px;color:var(--brown)">${escapeHTML(product.name)}</h4>
+${product.ingredients?`<div class="product-ingredients"><strong>المكونات:</strong> ${escapeHTML(product.ingredients)}</div>`:""}
 <div class="rec-reason"><strong>سبب الترشيح:</strong> ${escapeHTML(item.reason)}</div>
 <div class="rec-card-footer">
 <span class="price">${formatPrice(price)} $ ${discount?`<span class="old-price">${formatPrice(product.price)} $</span>`:""}</span>
@@ -1673,7 +1682,7 @@ const grid=document.getElementById("productsGrid");
 grid.innerHTML='<div class="empty">جار تحميل المنتجات...</div>';
 try{
 const {data,error}=await db.from("products")
-.select("id,name,description,price,sale_price,image_url,category,stock,active,created_at")
+.select("id,name,description,ingredients,price,sale_price,image_url,category,stock,active,created_at")
 .eq("active",true)
 .order("created_at",{ascending:false});
 if(error)throw error;
@@ -1753,7 +1762,7 @@ const query=String(document.getElementById("searchInput")?.value||"").trim().toL
 const selected=normalizeCategory(selectedCategory);
 let filtered=allProducts.filter(product=>{
 const matchesCategory=selected==="all"||normalizeCategory(product.category)===selected;
-const searchText=[product.name,product.description,product.category].join(" ").toLowerCase();
+const searchText=[product.name,product.description,product.ingredients,product.category].join(" ").toLowerCase();
 return matchesCategory&&searchText.includes(query);
 });
 if(showingFavorites)filtered=filtered.filter(p=>favoriteProducts.includes(String(p.id)));
@@ -1793,6 +1802,7 @@ ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loadi
 <h3>${escapeHTML(product.name)}</h3>
 ${renderProductRating(product.id)}
 <div class="product-description">${escapeHTML(product.description||"اكتشف هذا المنتج من Glow Care.")}</div>
+${product.ingredients?`<div class="product-ingredients"><strong>المكونات:</strong> ${escapeHTML(product.ingredients)}</div>`:""}
 <div class="product-bottom">
 <span class="price">${formatPrice(price)} $
 ${discount?`<span class="old-price">${formatPrice(product.price)} $</span>`:""}</span>
@@ -1853,6 +1863,7 @@ ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" onerror="th
 <h2>${escapeHTML(p.name)}</h2>
 ${renderProductRating(p.id)}
 <p>${escapeHTML(p.description||"اكتشف هذا المنتج المميز من Glow Care.")}</p>
+${p.ingredients?`<div class="detail-ingredients"><strong>المكونات:</strong> ${escapeHTML(p.ingredients)}</div>`:""}
 <div class="detail-price">${formatPrice(getProductPrice(p))} $
 ${discount?`<span class="old-price">${formatPrice(p.price)} $</span>`:""}</div>
 <div class="detail-meta">
