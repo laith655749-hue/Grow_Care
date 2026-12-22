@@ -119,7 +119,7 @@ header{position:sticky;top:0;z-index:50;background:#fffdf9ed;backdrop-filter:blu
 .rating-number{font-size:11px;color:var(--brown);font-weight:bold}
 .rating-count{font-size:10px;color:var(--muted)}
 
-/* SKIN ANALYZER - STAGES 1 TO 4 */
+/* SKIN ANALYZER */
 .skin-section{background:linear-gradient(155deg,#f3e6de,#faf6f0 55%,#efe5dc);padding:70px 0}
 .skin-intro{max-width:780px;margin:0 auto 30px;text-align:center}
 .skin-intro h2{font-size:31px;color:var(--brown);margin:12px 0}
@@ -921,7 +921,7 @@ toast.classList.add("show");
 setTimeout(()=>toast.classList.remove("show"),2400);
 }
 
-/* SKIN ANALYZER - STAGES 1 TO 4 */
+/* SKIN ANALYZER */
 let currentSkinStep=0;
 const totalSkinSteps=8;
 let skinPhotoObjectURL=null;
@@ -1659,7 +1659,7 @@ const stats=productReviewStats[id];
 stats.average=stats.count?stats.total/stats.count:0;
 });
 }catch(error){
-console.error("Review statistics error:",error);
+console.warn("Review statistics error:",error);
 }
 }
 
@@ -1681,13 +1681,21 @@ async function loadProducts(){
 const grid=document.getElementById("productsGrid");
 grid.innerHTML='<div class="empty">جار تحميل المنتجات...</div>';
 try{
-const {data,error}=await db.from("products")
+let response=await db.from("products")
 .select("id,name,description,ingredients,price,sale_price,image_url,category,stock,active,created_at")
 .eq("active",true)
 .order("created_at",{ascending:false});
-if(error)throw error;
-allProducts=data||[];
-await loadReviewStats();
+
+if(response.error&&String(response.error.message||"").toLowerCase().includes("ingredients")){
+response=await db.from("products")
+.select("id,name,description,price,sale_price,image_url,category,stock,active,created_at")
+.eq("active",true)
+.order("created_at",{ascending:false});
+}
+
+if(response.error)throw response.error;
+allProducts=response.data||[];
+try{await loadReviewStats();}catch(e){console.warn(e);}
 renderCategories();
 applyFilters();
 renderRecommendations();
