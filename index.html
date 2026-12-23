@@ -2021,6 +2021,47 @@ updateCartUI();
 showToast("تمت إضافة المنتج إلى السلة ❤️");
 }
 
+function updateIngredientConflictWarning(){
+    const warning = document.getElementById("ingredientConflictWarning");
+    if(!warning) return;
+
+    const productsInCart = cart
+        .map(item => allProducts.find(p => String(p.id) === String(item.id)))
+        .filter(Boolean);
+
+    const retinoidPattern = /retinol|retinal|retinoid|tretinoin|ريتينول|ريتينال|تريتينوين/i;
+    const acidPattern = /glycolic acid|lactic acid|mandelic acid|salicylic acid|aha|bha|pha|حمض الجليكوليك|حمض اللاكتيك|حمض الماندليك|حمض الساليسيليك|أحماض التقشير/i;
+
+    const retinoidProduct = productsInCart.find(p =>
+        retinoidPattern.test(String(p.ingredients || ""))
+    );
+
+    const acidProduct = productsInCart.find(p =>
+        acidPattern.test(String(p.ingredients || ""))
+    );
+
+    if(retinoidProduct && acidProduct &&
+       String(retinoidProduct.id) !== String(acidProduct.id)){
+
+        warning.style.display = "block";
+        warning.style.cssText =
+            "display:block;background:#fff4eb;border:1px solid #e6c6a8;color:#7b4f2b;border-radius:12px;padding:13px;margin:12px 0;font-size:12px;line-height:1.9";
+
+        warning.innerHTML =
+            "<strong>⚠️ تنبيه بخصوص مكونات منتجاتك</strong><br>" +
+            "قد لا يُنصح باستخدام " +
+            escapeHTML(retinoidProduct.name) +
+            " مع " +
+            escapeHTML(acidProduct.name) +
+            " في نفس جلسة العناية، لأن الجمع بين الريتينويد وأحماض التقشير قد يزيد احتمال التهيّج. يُفضّل الفصل بينهما واستشارة مختص عند الحاجة." +
+            "<br><small>هذا تنبيه احترازي وليس حكماً طبياً على المنتجين.</small>";
+
+    }else{
+        warning.style.display = "none";
+        warning.innerHTML = "";
+    }
+}
+
 function updateCartUI(){
 const count=cart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
 document.getElementById("cartCount").textContent=count;
