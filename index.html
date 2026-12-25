@@ -859,6 +859,60 @@ font-size:13px;line-height:1.8;max-width:90%;
     <button id="glowAISend" onclick="sendGlowAIMessage()">إرسال</button>
   </div>
 </div>
+<script>
+function toggleGlowAI() {
+  const box = document.getElementById("glowAIWindow");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+async function sendGlowAIMessage() {
+  const input = document.getElementById("glowAIInput");
+  const messages = document.getElementById("glowAIMessages");
+  const button = document.getElementById("glowAISend");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "glowAIMessage glowAIUser";
+  userMessage.textContent = message;
+  messages.appendChild(userMessage);
+
+  input.value = "";
+  button.disabled = true;
+
+  const loading = document.createElement("div");
+  loading.className = "glowAIMessage glowAIBot";
+  loading.textContent = "عم فكّر... ✨";
+  messages.appendChild(loading);
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    loading.textContent = response.ok
+      ? (data.reply || "ما قدرت ولّد جواب.")
+      : (data.error || "حدث خطأ، حاول مرة ثانية.");
+
+  } catch (error) {
+    loading.textContent = "تعذر الاتصال، حاول مرة ثانية.";
+  }
+
+  button.disabled = false;
+  messages.scrollTop = messages.scrollHeight;
+  input.focus();
+}
+
+document.getElementById("glowAIInput").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendGlowAIMessage();
+});
+</script>
 <div class="toast" id="toast"></div>
 
 <!-- PRODUCT DETAILS -->
