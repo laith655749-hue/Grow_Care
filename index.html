@@ -796,7 +796,69 @@ body.dark-mode .extra-close{background:#403831;color:#f2e9df}
 <div id="trackingExternalResult"></div>
 </div>
 </div>
+<!-- GLOW AI -->
+<style>
+#glowAIButton{
+position:fixed;bottom:22px;left:20px;z-index:9998;
+background:#a18465;color:white;border:0;border-radius:50px;
+padding:14px 20px;font-size:14px;font-weight:bold;
+box-shadow:0 5px 20px #57483b40;cursor:pointer;
+}
+#glowAIWindow{
+display:none;position:fixed;bottom:85px;left:15px;
+width:min(360px,calc(100vw - 30px));height:480px;
+max-height:70vh;background:#faf7f2;border:1px solid #eadfd2;
+border-radius:20px;z-index:9999;box-shadow:0 8px 35px #0002;
+overflow:hidden;direction:rtl;
+}
+#glowAIHeader{
+background:#57483b;color:white;padding:17px;
+display:flex;justify-content:space-between;align-items:center;
+}
+#glowAIMessages{
+height:calc(100% - 130px);overflow-y:auto;padding:14px;
+}
+#glowAIInputArea{
+position:absolute;bottom:0;right:0;left:0;
+display:flex;gap:7px;padding:12px;background:#fff;
+}
+#glowAIInput{
+flex:1;min-width:0;border:1px solid #e5d9ca;
+border-radius:12px;padding:12px;font-family:inherit;
+}
+#glowAISend{
+border:0;background:#a18465;color:white;
+border-radius:12px;padding:0 17px;cursor:pointer;
+}
+.glowAIMessage{
+padding:11px 13px;border-radius:13px;margin-bottom:10px;
+font-size:13px;line-height:1.8;max-width:90%;
+}
+.glowAIBot{background:#f0e7dc;color:#40372f;margin-left:auto}
+.glowAIUser{background:#a18465;color:white;margin-right:auto}
+</style>
 
+<button id="glowAIButton" onclick="toggleGlowAI()">✨ اسأل Glow AI</button>
+
+<div id="glowAIWindow">
+  <div id="glowAIHeader">
+    <strong>✨ Glow AI</strong>
+    <button onclick="toggleGlowAI()" style="background:none;border:0;color:white;font-size:23px">×</button>
+  </div>
+
+  <div id="glowAIMessages">
+    <div class="glowAIMessage glowAIBot">
+      أهلاً بك في Glow Care ❤️
+      أنا Glow AI، مساعدك الذكي للعناية بالبشرة.
+      كيف فيني ساعدك اليوم؟
+    </div>
+  </div>
+
+  <div id="glowAIInputArea">
+    <input id="glowAIInput" type="text" placeholder="اكتب سؤالك هنا...">
+    <button id="glowAISend" onclick="sendGlowAIMessage()">إرسال</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <!-- PRODUCT DETAILS -->
