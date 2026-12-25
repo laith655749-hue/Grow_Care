@@ -2022,6 +2022,7 @@ showToast("تمت إضافة المنتج إلى السلة ❤️");
 }
 
 
+
 function updateIngredientConflictWarning(){
     const warning = document.getElementById("ingredientConflictWarning");
     if(!warning) return;
@@ -2030,19 +2031,22 @@ function updateIngredientConflictWarning(){
         .map(item => allProducts.find(p => String(p.id) === String(item.id)))
         .filter(p => p && p.ingredients);
 
-    const retinoidPattern =
-        /retinol|retinal|retinoid|tretinoin|ريتينول|ريتينال|تريتينوين/i;
+    const patterns = {
+        retinoid: /retinol|retinal|retinoid|tretinoin|ريتينول|ريتينال|تريتينوين/i,
 
-    const exfoliantPattern =
-        /glycolic acid|lactic acid|mandelic acid|salicylic acid|gluconolactone|aha|bha|pha|أحماض ألفا هيدروكسي|حمض الجليكوليك|حمض اللاكتيك|حمض الماندليك|حمض الساليسيليك|غلوكونولاكتون|حمض السكسينيك/i;
+        exfoliant: /glycolic acid|lactic acid|mandelic acid|salicylic acid|gluconolactone|succinic acid|aha|bha|pha|أحماض ألفا هيدروكسي|حمض الجليكوليك|حمض اللاكتيك|حمض الماندليك|حمض الساليسيليك|غلوكونولاكتون|حمض السكسينيك/i,
+
+        strongVitaminC: /فيتامين\s*C\s*النقي|pure vitamin C|ascorbic acid|L-ascorbic acid/i
+    };
 
     const analyzed = productsInCart.map(product => {
         const ingredients = String(product.ingredients || "");
 
         return {
             product,
-            retinoid: retinoidPattern.test(ingredients),
-            exfoliant: exfoliantPattern.test(ingredients)
+            retinoid: patterns.retinoid.test(ingredients),
+            exfoliant: patterns.exfoliant.test(ingredients),
+            strongVitaminC: patterns.strongVitaminC.test(ingredients)
         };
     });
 
@@ -2057,16 +2061,22 @@ function updateIngredientConflictWarning(){
             let message = "";
 
             if(a.retinoid && b.retinoid){
-                message = "المنتجان يحتويان على مشتقات الريتينويد. يُفضّل عدم جمعهما في الروتين نفسه لتقليل احتمال التهيّج.";
+                message = "كلا المنتجين يحتويان على مشتقات الريتينويد. لا يُنصح بجمعهما دون توجيه مختص، لتقليل احتمال التهيّج.";
             }
             else if(
                 (a.retinoid && b.exfoliant) ||
                 (b.retinoid && a.exfoliant)
             ){
-                message = "الجمع بين الريتينول أو الريتينال وأحماض التقشير قد يزيد احتمال الجفاف والاحمرار والتهيّج. يُفضّل استخدامهما في أوقات مختلفة.";
+                message = "الجمع بين الريتينول أو الريتينال وأحماض التقشير قد يزيد الجفاف والاحمرار. يُفضّل الفصل بينهما في روتينين مختلفين.";
             }
             else if(a.exfoliant && b.exfoliant){
-                message = "المنتجان يحتويان على مكونات تقشير. استخدامهما معاً قد يزيد احتمال تهيّج البشرة، لذلك يُفضّل الفصل بينهما.";
+                message = "المنتجان يحتويان على مكونات تقشير. استخدامهما معاً قد يزيد تهيّج البشرة، لذلك يُفضّل عدم جمعهما في الروتين نفسه.";
+            }
+            else if(
+                (a.strongVitaminC && b.exfoliant) ||
+                (b.strongVitaminC && a.exfoliant)
+            ){
+                message = "فيتامين C النقي بتركيز مرتفع مع أحماض التقشير قد يزيد احتمال التهيّج. يُفضّل الفصل بينهما إذا كانت البشرة حساسة.";
             }
 
             if(message){
@@ -2091,7 +2101,7 @@ function updateIngredientConflictWarning(){
 
     warning.innerHTML =
         "<strong>⚠️ تنبيهات توافق مكونات منتجاتك</strong>" +
-        alerts.slice(0,6).map(alert =>
+        alerts.slice(0,8).map(alert =>
             `<div style="border-top:1px solid #e6c6a8;margin-top:10px;padding-top:9px">
                 <strong>${escapeHTML(alert.first)}</strong>
                 مع
@@ -2099,8 +2109,9 @@ function updateIngredientConflictWarning(){
                 <br>${escapeHTML(alert.message)}
             </div>`
         ).join("") +
-        "<small style='display:block;margin-top:10px'>هذه تنبيهات احترازية وليست حكماً طبياً أو دليلاً على وجود تعارض مؤكد.</small>";
+        "<small style='display:block;margin-top:10px'>هذه تنبيهات احترازية وليست تشخيصاً طبياً أو دليلاً على وجود تعارض مؤكد.</small>";
 }
+
 
 
 function updateCartUI(){
