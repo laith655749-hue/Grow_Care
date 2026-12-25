@@ -2023,6 +2023,7 @@ showToast("تمت إضافة المنتج إلى السلة ❤️");
 
 
 
+
 function updateIngredientConflictWarning(){
     const warning = document.getElementById("ingredientConflictWarning");
     if(!warning) return;
@@ -2031,86 +2032,150 @@ function updateIngredientConflictWarning(){
         .map(item => allProducts.find(p => String(p.id) === String(item.id)))
         .filter(p => p && p.ingredients);
 
-    const patterns = {
-        retinoid: /retinol|retinal|retinoid|tretinoin|ريتينول|ريتينال|تريتينوين/i,
+    const normalizeIngredient = value => {
+        let name = String(value || "")
+            .trim()
+            .replace(/[.،,;؛]+$/g, "")
+            .replace(/^حمض\s+/i, "")
+            .replace(/^مستخلص\s+/i, "")
+            .replace(/^ال/, "")
+            .replace(/\s+/g, " ")
+            .toLowerCase();
 
-        exfoliant: /glycolic acid|lactic acid|mandelic acid|salicylic acid|gluconolactone|succinic acid|aha|bha|pha|أحماض ألفا هيدروكسي|حمض الجليكوليك|حمض اللاكتيك|حمض الماندليك|حمض الساليسيليك|غلوكونولاكتون|حمض السكسينيك/i,
+        const aliases = {
+            "نياسيناميد": "niacinamide",
+            "niacinamide": "niacinamide",
+            "بانثينول": "panthenol",
+            "panthenol": "panthenol",
+            "هيالورونيك": "hyaluronic acid",
+            "hyaluronic acid": "hyaluronic acid",
+            "سيراميد": "ceramide",
+            "سيراميدات": "ceramide",
+            "ceramide": "ceramide",
+            "ceramides": "ceramide",
+            "سنتيلا": "centella",
+            "centella": "centella",
+            "ريتينول": "retinol",
+            "retinol": "retinol",
+            "ريتينال": "retinal",
+            "retinal": "retinal"
+        };
 
-        strongVitaminC: /فيتامين\s*C\s*النقي|pure vitamin C|ascorbic acid|L-ascorbic acid/i
+        return aliases[name] || name;
     };
 
-    const analyzed = productsInCart.map(product => {
-        const ingredients = String(product.ingredients || "");
+    const getIngredients = product => {
+        return String(product.ingredients || "")
+            .split(/[،,;؛\n]+/)
+            .map(value => ({
+                original: value.trim().replace(/[.]+$/g, ""),
+                key: normalizeIngredient(value)
+            }))
+            .filter(item => item.original && item.key);
+    };
 
-        return {
-            product,
-            retinoid: patterns.retinoid.test(ingredients),
-            exfoliant: patterns.exfoliant.test(ingredients),
-            strongVitaminC: patterns.strongVitaminC.test(ingredients)
-        };
-    });
+    const retinoidPattern =
+        /retinol|retinal|retinoid|tretinoin|ريتينول|ريتينال|تريتينوين/i;
 
-    const alerts = [];
+    const exfoliantPattern =
+        /glycolic acid|lactic acid|mandelic acid|salicylic acid|gluconolactone|succinic acid|aha|bha|pha|الجليكوليك|اللاكتيك|الماندليك|الساليسيليك|غلوكونولاكتون|السكسينيك/i;
 
-    for(let i = 0; i < analyzed.length; i++){
-        for(let j = i + 1; j < analyzed.length; j++){
+    const pairResults = [];
 
-            const a = analyzed[i];
-            const b = analyzed[j];
+    for(let i = 0; i < productsInCart.length; i++){
+        for(let j = i + 1; j < productsInCart.length; j++){
 
-            let message = "";
+            const a = productsInCart[i];
+            const b = productsInCart[j];
 
-            if(a.retinoid && b.retinoid){
-                message = "كلا المنتجين يحتويان على مشتقات الريتينويد. لا يُنصح بجمعهما دون توجيه مختص، لتقليل احتمال التهيّج.";
+            const ingredientsA = getIngredients(a);
+            const ingredientsB = getIngredients(b);
+
+            const keysB = new Set(ingredientsB.map(x => x.key));
+
+            const shared = ingredientsA.filter((item, index, array) =>
+                keysB.has(item.key) &&
+                array.findIndex(x => x.key === item.key) === index
+            );
+
+            const textA = String(a.ingredients || "");
+            const textB = String(b.ingredients || "");
+
+            let alert = "";
+
+            const aRetinoid = retinoidPattern.test(textA);
+            const bRetinoid = retinoidPattern.test(textB);
+            const aExfoliant = exfoliantPattern.test(textA);
+            const bExfoliant = exfoliantPattern.test(textB);
+
+            if(aRetinoid && bRetinoid){
+                alert = "المنتجان يحتويان على مشتقات الريتينويد. يُفضّل عدم جمعهما دون توجيه مختص.";
             }
             else if(
-                (a.retinoid && b.exfoliant) ||
-                (b.retinoid && a.exfoliant)
+                (aRetinoid && bExfoliant) ||
+                (bRetinoid && aExfoliant)
             ){
-                message = "الجمع بين الريتينول أو الريتينال وأحماض التقشير قد يزيد الجفاف والاحمرار. يُفضّل الفصل بينهما في روتينين مختلفين.";
+                alert = "الجمع بين الريتينول أو الريتينال وأحماض التقشير قد يزيد احتمال التهيّج. يُفضّل الفصل بينهما.";
             }
-            else if(a.exfoliant && b.exfoliant){
-                message = "المنتجان يحتويان على مكونات تقشير. استخدامهما معاً قد يزيد تهيّج البشرة، لذلك يُفضّل عدم جمعهما في الروتين نفسه.";
-            }
-            else if(
-                (a.strongVitaminC && b.exfoliant) ||
-                (b.strongVitaminC && a.exfoliant)
-            ){
-                message = "فيتامين C النقي بتركيز مرتفع مع أحماض التقشير قد يزيد احتمال التهيّج. يُفضّل الفصل بينهما إذا كانت البشرة حساسة.";
+            else if(aExfoliant && bExfoliant){
+                alert = "المنتجان يحتويان على أحماض تقشير. استخدامهما معاً قد يزيد احتمال تهيّج البشرة.";
             }
 
-            if(message){
-                alerts.push({
-                    first: a.product.name,
-                    second: b.product.name,
-                    message
-                });
-            }
+            pairResults.push({
+                first: a.name,
+                second: b.name,
+                shared,
+                alert
+            });
         }
     }
 
-    if(!alerts.length){
+    if(!pairResults.length){
         warning.style.display = "none";
         warning.innerHTML = "";
         return;
     }
 
-    warning.style.display = "block";
+    const hasShared = pairResults.some(pair => pair.shared.length);
+    const hasAlerts = pairResults.some(pair => pair.alert);
+
     warning.style.cssText =
-        "display:block;background:#fff4eb;border:1px solid #e6c6a8;color:#7b4f2b;border-radius:12px;padding:13px;margin:12px 0;font-size:12px;line-height:1.9";
+        "display:block;background:#fffdf9;border:1px solid #e6d8c8;color:#57483b;border-radius:13px;padding:14px;margin:12px 0;font-size:12px;line-height:1.9";
 
     warning.innerHTML =
-        "<strong>⚠️ تنبيهات توافق مكونات منتجاتك</strong>" +
-        alerts.slice(0,8).map(alert =>
-            `<div style="border-top:1px solid #e6c6a8;margin-top:10px;padding-top:9px">
-                <strong>${escapeHTML(alert.first)}</strong>
-                مع
-                <strong>${escapeHTML(alert.second)}</strong>
-                <br>${escapeHTML(alert.message)}
-            </div>`
-        ).join("") +
-        "<small style='display:block;margin-top:10px'>هذه تنبيهات احترازية وليست تشخيصاً طبياً أو دليلاً على وجود تعارض مؤكد.</small>";
+        "<strong style='font-size:14px'>🔎 تحليل مكونات منتجات السلة</strong>" +
+
+        (hasShared
+            ? "<div style='margin-top:12px;font-weight:bold;color:#64846c'>✓ المكونات المشتركة</div>"
+            : "<div style='margin-top:12px;color:#8d8175'>لم نعثر على مكونات مشتركة مسجلة بين المنتجات.</div>"
+        ) +
+
+        pairResults.map(pair => `
+            <div style="border-top:1px solid #eee5da;margin-top:10px;padding-top:10px">
+                <strong>${escapeHTML(pair.first)}</strong>
+                <div style="color:#a18465;text-align:center">مع</div>
+                <strong>${escapeHTML(pair.second)}</strong>
+
+                ${pair.shared.length
+                    ? `<div style="margin-top:7px;color:#64846c">
+                        المكونات الموجودة في المنتجين:
+                        <br>${pair.shared.map(x => "• " + escapeHTML(x.original)).join("<br>")}
+                       </div>`
+                    : `<div style="margin-top:7px;color:#8d8175">لا توجد مكونات مشتركة مسجلة بين هذين المنتجين.</div>`
+                }
+
+                ${pair.alert
+                    ? `<div style="background:#fff4eb;border:1px solid #e6c6a8;border-radius:9px;padding:9px;margin-top:9px;color:#7b4f2b">
+                        ⚠️ ${escapeHTML(pair.alert)}
+                       </div>`
+                    : ""
+                }
+            </div>
+        `).join("") +
+
+        "<small style='display:block;margin-top:12px;color:#8d8175'>النتائج تعتمد على المكونات المسجلة في بيانات المنتجات، وقد لا تشمل كامل التركيبة.</small>";
 }
+
 
 
 
