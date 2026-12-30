@@ -32,6 +32,8 @@
   // هي الأسئلة بنجاوبها فوراً لأنها خاصة بالمتجر
   var STORE = ["توصيل", "كيف اطلب", "تتبع", "سعر"];
 
+  var history = [];
+
   window.sendGlowAIMessage = async function () {
     var input = document.getElementById("glowAIInput");
     var box = document.getElementById("glowAIMessages");
@@ -64,12 +66,15 @@
       var res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q }),
+        body: JSON.stringify({ message: q, history: history }),
         signal: stop.signal
       });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok || !data.reply) throw new Error(res.status + " " + (data.error || ""));
       msg.textContent = data.reply;
+      msg.style.whiteSpace = "pre-wrap";
+      history.push({ role: "user", text: q }, { role: "model", text: data.reply });
+      history = history.slice(-8);
     } catch (e) {
       msg.textContent = rule ? rule.a : "ما قدرت جاوب هلق. ";
       if (!rule) {
