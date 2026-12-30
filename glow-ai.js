@@ -61,12 +61,20 @@
     button.disabled = true;
     var msg = add("عم فكّر... ✨", "glowAIBot");
     var stop = new AbortController();
-    var timer = setTimeout(function () { stop.abort(); }, 20000);
+    var timer = setTimeout(function () { stop.abort(); }, 58000);
+    var items = [];
+    if (typeof allProducts !== "undefined") {
+      items = allProducts.filter(function (p) { return Number(p.stock) > 0; }).map(function (p) {
+        return { name: p.name, category: p.category, price: p.sale_price || p.price,
+          description: String(p.description || "").slice(0, 250),
+          ingredients: String(p.ingredients || "").slice(0, 250) };
+      });
+    }
     try {
       var res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q, history: history }),
+        body: JSON.stringify({ message: q, history: history, products: items }),
         signal: stop.signal
       });
       var data = await res.json().catch(function () { return {}; });
@@ -76,13 +84,11 @@
       history.push({ role: "user", text: q }, { role: "model", text: data.reply });
       history = history.slice(-8);
     } catch (e) {
-      msg.textContent = rule ? rule.a : "ما قدرت جاوب هلق. ";
-      if (!rule) {
-        var l = document.createElement("a");
-        l.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(q);
-        l.target = "_blank"; l.rel = "noopener"; l.textContent = "اسألنا على واتساب";
-        msg.appendChild(l);
-      }
+      msg.textContent = "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
+      var l = document.createElement("a");
+      l.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(q);
+      l.target = "_blank"; l.rel = "noopener"; l.textContent = "اسألنا على واتساب";
+      msg.appendChild(l);
       // لمعرفة سبب العطل افتح الموقع مع ?debug بآخر الرابط
       if (location.search.indexOf("debug") > -1) add("السبب: " + e.message, "glowAIBot");
     }
