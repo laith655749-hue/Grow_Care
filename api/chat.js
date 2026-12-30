@@ -24,8 +24,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const url =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse";
+    // الأول أسرع، والتاني احتياط إذا الأول ما رد
+    const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 
     // آخر 8 رسائل من المحادثة حتى يتذكر شو انحكى
     const past = (Array.isArray(history) ? history : [])
@@ -71,8 +71,9 @@ export default async function handler(req, res) {
 
     try {
       let response;
-      // محاولتان إذا كانت الخدمة مشغولة
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (const model of models) {
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model + ":streamGenerateContent?alt=sse";
         response = await fetch(url, {
           method: "POST",
           headers: {
@@ -82,8 +83,7 @@ export default async function handler(req, res) {
           body: JSON.stringify(requestBody),
           signal: controller.signal
         });
-        if (response.ok || ![429, 500, 502, 503, 504].includes(response.status)) break;
-        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 800));
+        if (response.ok) break;
       }
 
       if (!response.ok) {
