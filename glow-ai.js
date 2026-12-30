@@ -77,11 +77,23 @@
         body: JSON.stringify({ message: q, history: history, products: items }),
         signal: stop.signal
       });
-      var data = await res.json().catch(function () { return {}; });
-      if (!res.ok || !data.reply) throw new Error(res.status + " " + (data.error || ""));
-      msg.textContent = data.reply;
+      if (!res.ok) {
+        var data = await res.json().catch(function () { return {}; });
+        throw new Error(res.status + " " + (data.error || ""));
+      }
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder();
+      var answer = "";
       msg.style.whiteSpace = "pre-wrap";
-      history.push({ role: "user", text: q }, { role: "model", text: data.reply });
+      while (true) {
+        var part = await reader.read();
+        if (part.done) break;
+        answer += decoder.decode(part.value, { stream: true });
+        msg.textContent = answer;
+        box.scrollTop = box.scrollHeight;
+      }
+      if (!answer) throw new Error("رد فاضي");
+      history.push({ role: "user", text: q }, { role: "model", text: answer });
       history = history.slice(-8);
     } catch (e) {
       msg.textContent = "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
@@ -94,6 +106,5 @@
     }
     clearTimeout(timer);
     button.disabled = false;
-    box.scrollTop = box.scrollHeight;
   };
 })();
