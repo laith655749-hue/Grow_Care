@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -7,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message } = req.body || {};
+    const { message, history } = req.body || {};
 
     if (!message || typeof message !== "string") {
       return res.status(400).json({
@@ -26,19 +25,33 @@ export default async function handler(req, res) {
     const url =
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 
+    // آخر 8 رسائل من المحادثة حتى يتذكر شو انحكى
+    const past = (Array.isArray(history) ? history : [])
+      .slice(-8)
+      .filter(m => m && typeof m.text === "string" && m.text)
+      .map(m => ({
+        role: m.role === "model" ? "model" : "user",
+        parts: [{ text: m.text.slice(0, 1500) }]
+      }));
+
     const requestBody = {
       systemInstruction: {
         parts: [{
-          text: "أنت Glow AI، مساعد متجر Glow Care للعناية بالبشرة. أجب باللغة العربية بأسلوب لطيف واحترافي. قدم معلومات عامة عن البشرة ومكونات المنتجات وروتين العناية. لا تشخص الأمراض أو تصف علاجات طبية. لا تخترع منتجات أو أسعاراً."
+          text: [
+            "أنت Glow AI، مساعد متجر Glow Care للعناية بالبشرة.",
+            "أجب بنفس لهجة الزبون، بلطف وباختصار.",
+            "إذا سأل عن بشرته ولم تعرف ما يكفي، اسأله سؤالاً أو سؤالين قبل النصيحة: نوع البشرة، المشكلة ومنذ متى، ما يستعمله الآن، وأي حساسية.",
+            "بعدها أعط روتيناً مناسباً لحالته واشرح السبب باختصار.",
+            "إذا لم تكن متأكداً فقل ذلك. لا تشخص الأمراض ولا تصف أدوية.",
+            "انصح بطبيب جلدية عند وجود ألم أو تورم أو انتشار سريع أو حبوب شديدة أو مشكلة مستمرة، وعند الحمل قبل استعمال المواد الفعالة.",
+            "لا تخترع منتجات أو أسعاراً."
+          ].join(" ")
         }]
       },
-      contents: [{
-        role: "user",
-        parts: [{ text: message }]
-      }],
+      contents: [...past, { role: "user", parts: [{ text: message.slice(0, 1500) }] }],
       generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 700
+        maxOutputTokens: 2048,
+        thinkingConfig: { thinkingLevel: "low" }
       }
     };
 
