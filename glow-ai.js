@@ -32,7 +32,16 @@
   // هي الأسئلة بنجاوبها فوراً لأنها خاصة بالمتجر
   var STORE = ["توصيل", "كيف اطلب", "تتبع", "سعر"];
 
-  var history = [];
+  // ---------- أرشيف المحادثة (محفوظ بجهاز الزبون) ----------
+  var KEY = "glowcare_ai_chat";
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  function keep(role, text) {
+    saved.push({ role: role, text: text });
+    saved = saved.slice(-100);
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+  var history = saved.slice(-8);
 
   window.sendGlowAIMessage = async function () {
     var input = document.getElementById("glowAIInput");
@@ -55,6 +64,7 @@
     var rule = find(q);
     if (rule && STORE.some(function (k) { return rule.k.indexOf(k) > -1; })) {
       add(rule.a, "glowAIBot");
+      keep("user", q); keep("model", rule.a);
       return;
     }
 
@@ -63,6 +73,7 @@
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, 58000);
     var items = [];
+    try {
     if (typeof allProducts !== "undefined") {
       items = allProducts.filter(function (p) { return Number(p.stock) > 0; }).map(function (p) {
         return { name: p.name, category: p.category, price: p.sale_price || p.price,
@@ -70,6 +81,7 @@
           ingredients: String(p.ingredients || "").slice(0, 250) };
       });
     }
+    } catch (e) {}
     try {
       var res = await fetch("/api/chat", {
         method: "POST",
@@ -95,6 +107,7 @@
       if (!answer) throw new Error("رد فاضي");
       history.push({ role: "user", text: q }, { role: "model", text: answer });
       history = history.slice(-8);
+      keep("user", q); keep("model", answer);
     } catch (e) {
       msg.textContent = "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
       var l = document.createElement("a");
@@ -107,4 +120,77 @@
     clearTimeout(timer);
     button.disabled = false;
   };
+
+  // ---------- الشكل الفخم ----------
+  var st = document.createElement("style");
+  st.textContent = [
+    "#glowAIButton{right:16px!important;left:auto!important;background:linear-gradient(135deg,#3f352c,#6b5844)!important;color:#f6e7c8!important;border:1px solid #d9b978!important;border-radius:40px!important;letter-spacing:.4px;animation:gaiGlow 2.8s ease-in-out infinite}",
+    "@keyframes gaiGlow{0%,100%{box-shadow:0 6px 18px rgba(63,53,44,.35),0 0 0 0 rgba(217,185,120,.55)}50%{box-shadow:0 8px 24px rgba(63,53,44,.45),0 0 0 9px rgba(217,185,120,0)}}",
+    "#glowAIWindow{right:12px!important;left:auto!important;border:1px solid #d9b978!important;border-radius:24px!important;overflow:hidden!important;box-shadow:0 22px 60px rgba(40,30,20,.35)!important;animation:gaiOpen .45s cubic-bezier(.2,.9,.3,1.2)}",
+    "@keyframes gaiOpen{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}",
+    "#glowAIHeader{background:linear-gradient(120deg,#2f271f,#5b4b3b 55%,#8a6f4e)!important;color:#f8ead0!important;border-bottom:2px solid #d9b978}",
+    "#glowAIHeader strong{font-size:19px;letter-spacing:1px}",
+    "#glowAIHeader strong::after{content:'خبيرة بشرتك الخاصة';display:block;font-size:11px;font-weight:400;opacity:.8;letter-spacing:0}",
+    "#glowAIMessages{background:linear-gradient(180deg,#fbf6ee,#f4ebdf)!important}",
+    ".glowAIMessage{animation:gaiMsg .3s ease;border-radius:18px!important}",
+    "@keyframes gaiMsg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
+    ".glowAIBot{background:#fff!important;border:1px solid #eadcc3}",
+    ".glowAIUser{background:linear-gradient(135deg,#8a6f4e,#b39268)!important;color:#fff!important}",
+    "#glowAIInput{border-radius:30px!important;border-color:#d9b978!important;font-size:16px!important}",
+    "#glowAISend{border-radius:30px!important;background:linear-gradient(135deg,#3f352c,#6b5844)!important;color:#f6e7c8!important}",
+    ".gaiChips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}",
+    ".gaiChips button{background:#fffaf1;border:1px solid #d9b978;color:#5b4b3b;border-radius:30px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}",
+    "@media (prefers-reduced-motion:reduce){#glowAIButton,#glowAIWindow,.glowAIMessage{animation:none!important}}"
+  ].join("");
+  document.head.appendChild(st);
+
+  // أزرار أسئلة سريعة تحت رسالة الترحيب
+  var chips = document.createElement("div");
+  chips.className = "gaiChips";
+  ["بشرتي دهنية", "بشرتي جافة", "بشرتي حساسة", "اعملي روتين يومي"].forEach(function (label) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = function () {
+      if (document.getElementById("glowAISend").disabled) return;
+      document.getElementById("glowAIInput").value = label;
+      window.sendGlowAIMessage();
+    };
+    chips.appendChild(b);
+  });
+  document.getElementById("glowAIMessages").appendChild(chips);
+
+  // عرض المحادثة القديمة
+  var box = document.getElementById("glowAIMessages");
+  var welcome = box.querySelector(".glowAIMessage");
+  function show(item) {
+    var d = document.createElement("div");
+    d.className = "glowAIMessage " + (item.role === "user" ? "glowAIUser" : "glowAIBot");
+    d.style.whiteSpace = "pre-wrap";
+    d.textContent = item.text;
+    box.appendChild(d);
+  }
+  saved.forEach(show);
+
+  // عند فتح الشات ننزل لآخر رسالة
+  document.getElementById("glowAIButton").addEventListener("click", function () {
+    box.scrollTop = box.scrollHeight;
+  });
+
+  // زر مسح المحادثة
+  var del = document.createElement("button");
+  del.type = "button";
+  del.textContent = "مسح المحادثة";
+  del.style.cssText = "background:none;border:1px solid #d9b978;color:#f8ead0;border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer";
+  del.onclick = function () {
+    if (document.getElementById("glowAISend").disabled) return;
+    if (!confirm("بدك تمسح المحادثة كلها؟")) return;
+    saved = []; history = [];
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    Array.prototype.slice.call(box.children).forEach(function (el) {
+      if (el !== welcome && el !== chips) box.removeChild(el);
+    });
+  };
+  var header = document.getElementById("glowAIHeader");
+  header.insertBefore(del, header.lastElementChild);
 })();
