@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     }
 
     const url =
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse";
 
     // آخر 8 رسائل من المحادثة حتى يتذكر شو انحكى
     const past = (Array.isArray(history) ? history : [])
@@ -45,7 +45,9 @@ export default async function handler(req, res) {
       systemInstruction: {
         parts: [{
           text: [
-            "أنت Glow AI، خبير العناية بالبشرة في متجر Glow Care. أجب بلهجة الزبون وبلطف.",
+            "أنت Glow AI، خبير العناية بالبشرة في متجر Glow Care.",
+            "احكِ مثل إنسان فاهم وودود عم يدردش مع الزبون: بنفس لهجته، بجمل طبيعية، وافهم الأخطاء الإملائية والكلام المختصر.",
+            "تذكر ما قاله سابقاً وابنِ عليه ولا تكرر التحية أو المعلومات. للتحية والأسئلة البسيطة جاوب بسطر أو سطرين، والتفصيل الكامل فقط عندما يتكلم عن بشرته أو يطلب روتيناً.",
             "بمجرد أن يذكر الزبون نوع بشرته أو مشكلته أعطه الحل كاملاً فوراً، ولا تؤخر الجواب بالأسئلة.",
             "رتب الجواب هكذا: 1) شرح قصير لحالته. 2) المنتجات المناسبة من المتجر: الاسم كما هو، السعر، وسبب اختياره. 3) طريقة استعمال كل منتج: الكمية وكم مرة. 4) روتين الصباح وروتين المساء بالترتيب. 5) أشياء يتجنبها.",
             "رشح فقط منتجات من القائمة أدناه، واعتمد على وصفها ومكوناتها. لا تخترع منتجاً أو سعراً. إذا لم يوجد منتج مناسب لخطوة ما فقل ذلك واذكر نوع المنتج المطلوب فقط.",
@@ -64,19 +66,14 @@ export default async function handler(req, res) {
       }
     };
 
-    let data = null;
-    let lastStatus = 503;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 55000);
 
-    // محاولتان عند حدوث عطل مؤقت
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const controller = new AbortController();
-      const timeout = setTimeout(
-        () => controller.abort(),
-        27000
-      );
-
-      try {
-        const response = await fetch(url, {
+    try {
+      let response;
+      // محاولتان إذا كانت الخدمة مشغولة
+      for (let attempt = 0; attempt < 2; attempt++) {
+        response = await fetch(url, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -85,67 +82,46 @@ export default async function handler(req, res) {
           body: JSON.stringify(requestBody),
           signal: controller.signal
         });
-
-        const result = await response.json();
-
-        if (response.ok) {
-          data = result;
-          break;
-        }
-
-        lastStatus = response.status;
-
-        if (
-          attempt === 0 &&
-          [429, 500, 502, 503, 504].includes(response.status)
-        ) {
-          await new Promise(resolve => setTimeout(resolve, 800));
-          continue;
-        }
-
-        return res.status(response.status).json({
-          error: result.error?.message ||
-            "حدث خطأ في خدمة الذكاء الاصطناعي"
-        });
-
-      } catch (error) {
-        lastStatus = error.name === "AbortError" ? 504 : 503;
-
-        if (attempt === 0) {
-          await new Promise(resolve => setTimeout(resolve, 800));
-          continue;
-        }
-
-      } finally {
-        clearTimeout(timeout);
+        if (response.ok || ![429, 500, 502, 503, 504].includes(response.status)) break;
+        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 800));
       }
-    }
 
-    if (!data) {
-      return res.status(lastStatus).json({
-        error: "خدمة Glow AI مشغولة حالياً، حاول مرة أخرى بعد قليل."
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        return res.status(response.status).json({
+          error: result.error?.message || "حدث خطأ في خدمة الذكاء الاصطناعي"
+        });
+      }
+
+      // نبعت الجواب للموقع قطعة قطعة
+      res.writeHead(200, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform"
       });
+
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for await (const chunk of response.body) {
+        buffer += decoder.decode(chunk, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const parts = JSON.parse(line.slice(5)).candidates?.[0]?.content?.parts || [];
+          const text = parts.filter(p => !p.thought).map(p => p.text || "").join("");
+          if (text) res.write(text);
+        }
+      }
+      return res.end();
+
+    } finally {
+      clearTimeout(timeout);
     }
-
-    const answer = (
-      data.candidates?.[0]?.content?.parts || []
-    )
-      .map(part => part.text || "")
-      .join("\n");
-
-    if (!answer) {
-      return res.status(502).json({
-        error: "لم يصل رد من Gemini، حاول مرة أخرى"
-      });
-    }
-
-    return res.status(200).json({
-      reply: answer
-    });
 
   } catch (error) {
+    if (res.headersSent) return res.end();
     return res.status(500).json({
-      error: "حدث خطأ غير متوقع، حاول مرة أخرى"
+      error: "تعذر الحصول على رد: " + error.message
     });
   }
 }
