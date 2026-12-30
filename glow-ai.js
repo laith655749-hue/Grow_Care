@@ -1,4 +1,5 @@
-function () {
+// Glow AI: ردود جاهزة + Gemini (لا تحذف هالسطر)
+(function () {
   var WA = "963981655749";
   // عدّل الردود والكلمات المفتاحية من هون
   var RULES = [
@@ -16,7 +17,7 @@ function () {
     return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "")
       .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
   }
-  function reply(text) {
+  function find(text) {
     var t = norm(text), best = null, score = 0;
     RULES.forEach(function (r) {
       var s = r.k.reduce(function (n, k) {
@@ -26,43 +27,62 @@ function () {
       }, 0);
       if (s > score) { score = s; best = r; }
     });
-    return best ? best.a : null;
+    return best;
   }
+  // هي الأسئلة بنجاوبها فوراً لأنها خاصة بالمتجر
+  var STORE = ["توصيل", "كيف اطلب", "تتبع", "سعر"];
 
-  var css = "#gai-btn{position:fixed;bottom:20px;left:20px;z-index:99999;background:#c2567a;color:#fff;border:0;border-radius:30px;padding:14px 18px;font-size:15px;cursor:pointer}" +
-    "#gai-box{position:fixed;bottom:80px;left:12px;z-index:99999;width:min(340px,calc(100vw - 24px));height:min(440px,70vh);background:#fff;color:#222;border-radius:16px;box-shadow:0 8px 30px #0003;display:none;flex-direction:column;direction:rtl;font-family:inherit}" +
-    "#gai-msgs{flex:1;overflow:auto;padding:12px}.gai-m{margin:6px 0;padding:9px 12px;border-radius:12px;background:#f4eef0;line-height:1.6;font-size:14px}.gai-u{background:#c2567a;color:#fff}" +
-    "#gai-form{display:flex;gap:6px;padding:8px;border-top:1px solid #eee}#gai-in{flex:1;min-width:0;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:16px}#gai-form button{background:#c2567a;color:#fff;border:0;border-radius:10px;padding:0 14px}";
-  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  var wrap = document.createElement("div");
-  wrap.innerHTML = '<button id="gai-btn" type="button">✨ Glow AI</button><div id="gai-box"><div id="gai-msgs"></div><form id="gai-form"><input id="gai-in" placeholder="اكتب سؤالك..." autocomplete="off"><button>إرسال</button></form></div>';
-  document.body.appendChild(wrap);
-  var $ = function (id) { return document.getElementById(id); };
+  window.sendGlowAIMessage = async function () {
+    var input = document.getElementById("glowAIInput");
+    var box = document.getElementById("glowAIMessages");
+    var button = document.getElementById("glowAISend");
+    var q = input.value.trim();
+    if (!q || button.disabled) return;
 
-  function add(text, user) {
-    var d = document.createElement("div");
-    d.className = "gai-m" + (user ? " gai-u" : "");
-    d.textContent = text;
-    $("gai-msgs").appendChild(d);
-    $("gai-msgs").scrollTop = 1e9;
-    return d;
-  }
-  $("gai-btn").onclick = function () {
-    var b = $("gai-box");
-    b.style.display = b.style.display === "flex" ? "none" : "flex";
-    if (!$("gai-msgs").children.length) add("أهلاً! أنا Glow AI، كيف فيني ساعدك؟");
-  };
-  $("gai-form").onsubmit = function (e) {
-    e.preventDefault();
-    var q = $("gai-in").value.trim();
-    if (!q) return;
-    add(q, true); $("gai-in").value = "";
-    var a = reply(q);
-    if (a) return add(a);
-    var d = add("ما عندي جواب جاهز لهالسؤال. ");
-    var l = document.createElement("a");
-    l.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(q);
-    l.target = "_blank"; l.rel = "noopener"; l.textContent = "اسألنا على واتساب";
-    d.appendChild(l);
+    function add(text, who) {
+      var d = document.createElement("div");
+      d.className = "glowAIMessage " + who;
+      d.textContent = text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      return d;
+    }
+    add(q, "glowAIUser");
+    input.value = "";
+
+    var rule = find(q);
+    if (rule && STORE.some(function (k) { return rule.k.indexOf(k) > -1; })) {
+      add(rule.a, "glowAIBot");
+      return;
+    }
+
+    button.disabled = true;
+    var msg = add("عم فكّر... ✨", "glowAIBot");
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, 20000);
+    try {
+      var res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: q }),
+        signal: stop.signal
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.reply) throw new Error(res.status + " " + (data.error || ""));
+      msg.textContent = data.reply;
+    } catch (e) {
+      msg.textContent = rule ? rule.a : "ما قدرت جاوب هلق. ";
+      if (!rule) {
+        var l = document.createElement("a");
+        l.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(q);
+        l.target = "_blank"; l.rel = "noopener"; l.textContent = "اسألنا على واتساب";
+        msg.appendChild(l);
+      }
+      // لمعرفة سبب العطل افتح الموقع مع ?debug بآخر الرابط
+      if (location.search.indexOf("debug") > -1) add("السبب: " + e.message, "glowAIBot");
+    }
+    clearTimeout(timer);
+    button.disabled = false;
+    box.scrollTop = box.scrollHeight;
   };
 })();
