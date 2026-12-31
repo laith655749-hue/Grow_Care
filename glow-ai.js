@@ -68,6 +68,7 @@
     } catch (e) {}
   }
 
+  var fromAnalyzer = false;
   window.sendGlowAIMessage = async function () {
     var input = document.getElementById("glowAIInput");
     var box = document.getElementById("glowAIMessages");
@@ -86,7 +87,8 @@
     add(q, "glowAIUser");
     input.value = "";
 
-    var rule = find(q);
+    var rule = fromAnalyzer ? null : find(q);
+    fromAnalyzer = false;
     if (rule && STORE.some(function (k) { return rule.k.indexOf(k) > -1; })) {
       add(rule.a, "glowAIBot");
       keep("user", q); keep("model", rule.a);
@@ -221,4 +223,43 @@
   };
   var header = document.getElementById("glowAIHeader");
   header.insertBefore(del, header.lastElementChild);
+
+  // ---------- ربط محلل البشرة بالخبيرة ----------
+  function picked(name) {
+    return Array.prototype.map.call(
+      document.querySelectorAll('input[name="' + name + '"]:checked'),
+      function (i) { return i.parentNode.textContent.trim(); }
+    ).join("، ");
+  }
+  var result = document.getElementById("skinResult");
+  if (result) {
+    var ask = document.createElement("button");
+    ask.type = "button";
+    ask.className = "gaiAsk";
+    ask.textContent = "✨ خلّي خبيرة Glow AI تعملك روتينك الخاص";
+    ask.onclick = function () {
+      if (document.getElementById("glowAISend").disabled) return;
+      var lines = [["نوع بشرتي", "skinType"], ["المشكلات", "skinConcern"], ["بعد الغسل", "afterWash"],
+        ["تفاعلها مع المنتجات الجديدة", "sensitivity"], ["المقشرات أو الريتينول", "activeUsage"],
+        ["الشمس", "sunExposure"], ["هدفي", "skinGoal"]]
+        .map(function (x) { var v = picked(x[1]); return v ? x[0] + ": " + v : ""; })
+        .filter(Boolean);
+      var win = document.getElementById("glowAIWindow");
+      if (win.style.display !== "block") toggleGlowAI();
+      document.getElementById("glowAIInput").value =
+        "عملت تحليل البشرة وهي أجوبتي: " + lines.join(" • ") +
+        ". اعمليلي روتين صباحي ومسائي مناسب من منتجات المتجر مع طريقة الاستخدام.";
+      fromAnalyzer = true;
+      window.sendGlowAIMessage();
+      var mine = document.querySelectorAll("#glowAIMessages .glowAIUser");
+      var last = mine[mine.length - 1];
+      last.style.whiteSpace = "pre-wrap";
+      var list = document.getElementById("glowAIMessages");
+      list.scrollTop += last.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+    };
+    result.insertBefore(ask, document.getElementById("skinRoutineContainer"));
+    var css = document.createElement("style");
+    css.textContent = ".gaiAsk{display:block;width:100%;margin:0 0 16px;padding:15px;font:inherit;font-weight:bold;font-size:14px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;cursor:pointer}";
+    document.head.appendChild(css);
+  }
 })();
