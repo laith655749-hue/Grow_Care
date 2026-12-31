@@ -262,4 +262,107 @@
     css.textContent = ".gaiAsk{display:block;width:100%;margin:0 0 16px;padding:15px;font:inherit;font-weight:bold;font-size:14px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;cursor:pointer}";
     document.head.appendChild(css);
   }
+
+
+  // ---------- قسم الباقات (أي منتج تصنيفه "باقات") ----------
+  (function () {
+    var products = document.getElementById("products");
+    var grid = document.getElementById("productsGrid");
+    var cats = document.getElementById("categories");
+    if (!products || !grid) return;
+    function isBundle(c) { return String(c || "").trim() === "باقات"; }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+    var section = el("section", "container section gaiBundles");
+    section.id = "bundles";
+    section.style.display = "none";
+    var list = el("div", "gaiBundleList");
+    section.appendChild(el("div", "gaiEyebrow", "GLOW CARE ROUTINES"));
+    section.appendChild(el("h2", "", "باقات الروتين ✨"));
+    section.appendChild(el("p", "gaiSub", "روتين كامل بخطوات مرتبة، اختاري باقة بشرتك."));
+    section.appendChild(list);
+    products.parentNode.insertBefore(section, products);
+
+    var links = [];
+    var menu = document.querySelector('a[href="#products"]');
+    if (menu) {
+      var link = el("a", "gaiBundleLink", "✨ الباقات");
+      link.href = "#bundles";
+      menu.parentNode.insertBefore(link, menu);
+      links.push(link);
+    }
+    var hero = document.querySelector('a.primary-btn[href="#products"]');
+    if (hero) {
+      var big = el("a", "gaiBundleBtn", "✨ باقات الروتين");
+      big.href = "#bundles";
+      hero.parentNode.insertBefore(big, hero.nextSibling);
+      links.push(big);
+    }
+
+    function card(p) {
+      var c = el("article", "gaiBundle");
+      c.appendChild(el("span", "gaiBadge", "روتين كامل"));
+      if (p.image_url) {
+        var img = el("img");
+        img.src = p.image_url; img.alt = p.name; img.loading = "lazy";
+        c.appendChild(img);
+      }
+      c.appendChild(el("h3", "", p.name));
+      c.appendChild(el("p", "", p.description || ""));
+      var foot = el("div", "gaiFoot");
+      var price = Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price) ? p.sale_price : p.price;
+      foot.appendChild(el("strong", "", price + " $"));
+      var b = el("button", "", Number(p.stock) > 0 ? "أضف الباقة للسلة" : "نفدت الكمية");
+      b.type = "button";
+      b.disabled = !(Number(p.stock) > 0);
+      b.onclick = function () { addToCart(String(p.id)); };
+      foot.appendChild(b);
+      c.appendChild(foot);
+      return c;
+    }
+    function render() {
+      var items = [];
+      try { items = allProducts.filter(function (p) { return isBundle(p.category); }); } catch (e) {}
+      list.textContent = "";
+      items.forEach(function (p) { list.appendChild(card(p)); });
+      section.style.display = items.length ? "" : "none";
+      links.forEach(function (a) { a.style.display = items.length ? "" : "none"; });
+      // نخفي الباقات من قائمة المنتجات العادية
+      Array.prototype.forEach.call(grid.querySelectorAll(".product-card"), function (c) {
+        var cat = c.querySelector(".product-category");
+        if (cat && isBundle(cat.textContent)) c.style.display = "none";
+      });
+      if (cats) Array.prototype.forEach.call(cats.querySelectorAll("button"), function (b) {
+        if (isBundle(b.textContent)) b.style.display = "none";
+      });
+    }
+    new MutationObserver(render).observe(grid, { childList: true });
+    if (cats) new MutationObserver(render).observe(cats, { childList: true });
+    render();
+
+    var css = document.createElement("style");
+    css.textContent = [
+      ".gaiBundles{text-align:center;scroll-margin-top:110px}",
+      ".gaiEyebrow{color:#a8865f;font-size:11px;letter-spacing:3px}",
+      ".gaiBundles h2{color:#f6e7c8;background:linear-gradient(120deg,#2f271f,#6b5844);display:inline-block;padding:10px 28px;border-radius:40px;border:1px solid #d9b978;font-size:22px;margin:12px 0}",
+      ".gaiSub{font-size:13px;opacity:.75;margin:0 0 18px}",
+      ".gaiBundleList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;text-align:right}",
+      ".gaiBundle{position:relative;display:flex;flex-direction:column;padding:20px;border-radius:24px;border:1px solid #d9b978;background:linear-gradient(160deg,#3f352c,#6b5844);color:#f8ead0;box-shadow:0 16px 38px rgba(63,53,44,.28)}",
+      ".gaiBadge{align-self:flex-start;background:#d9b978;color:#2f271f;font-size:11px;font-weight:bold;padding:5px 12px;border-radius:20px}",
+      ".gaiBundle img{width:100%;height:200px;object-fit:cover;border-radius:16px;margin-top:12px}",
+      ".gaiBundle h3{font-size:18px;margin:14px 0 6px;color:#fff}",
+      ".gaiBundle p{font-size:12px;line-height:2;margin:0 0 16px;opacity:.9;flex:1}",
+      ".gaiFoot{display:flex;justify-content:space-between;align-items:center;gap:10px}",
+      ".gaiFoot strong{font-size:20px}",
+      ".gaiFoot button{border:0;border-radius:30px;padding:12px 18px;font:inherit;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#f6e7c8,#d9b978);color:#2f271f;cursor:pointer}",
+      ".gaiFoot button:disabled{opacity:.5}",
+      ".gaiBundleLink{color:#a8865f!important;font-weight:bold}",
+      ".gaiBundleBtn{display:inline-block;margin:8px;padding:12px 22px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;font-size:13px;font-weight:bold;text-decoration:none}"
+    ].join("");
+    document.head.appendChild(css);
+  })();
 })();
