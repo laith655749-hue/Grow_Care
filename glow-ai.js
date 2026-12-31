@@ -43,6 +43,31 @@
   }
   var history = saved.slice(-8);
 
+  // ---------- أزرار "أضف للسلة" للمنتجات المذكورة بالجواب ----------
+  function plain(x) {
+    return String(x || "").normalize("NFD").toLowerCase().replace(/[^a-z0-9\u0621-\u064a]/g, "");
+  }
+  function addButtons(text, after) {
+    try {
+      var t = plain(text);
+      var found = allProducts.filter(function (p) {
+        var n = plain(p.name);
+        return n.length > 5 && Number(p.stock) > 0 && t.indexOf(n) > -1;
+      }).slice(0, 8);
+      if (!found.length) return;
+      var wrap = document.createElement("div");
+      wrap.className = "gaiChips gaiCart";
+      found.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "🛒 أضف " + p.name;
+        b.onclick = function () { addToCart(String(p.id)); };
+        wrap.appendChild(b);
+      });
+      after.parentNode.insertBefore(wrap, after.nextSibling);
+    } catch (e) {}
+  }
+
   window.sendGlowAIMessage = async function () {
     var input = document.getElementById("glowAIInput");
     var box = document.getElementById("glowAIMessages");
@@ -108,6 +133,7 @@
       history.push({ role: "user", text: q }, { role: "model", text: answer });
       history = history.slice(-8);
       keep("user", q); keep("model", answer);
+      addButtons(answer, msg);
     } catch (e) {
       msg.textContent = "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
       var l = document.createElement("a");
