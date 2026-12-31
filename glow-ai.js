@@ -104,7 +104,7 @@
     if (typeof allProducts !== "undefined") {
       items = allProducts.filter(function (p) { return Number(p.stock) > 0; }).map(function (p) {
         return { name: p.name, category: p.category, price: p.sale_price || p.price,
-          description: String(p.description || "").slice(0, 250),
+          description: String(p.description || "").slice(0, p.category === "باقات" ? 700 : 250),
           ingredients: String(p.ingredients || "").slice(0, 250) };
       });
     }
@@ -303,25 +303,61 @@
       links.push(big);
     }
 
-    function card(p) {
-      var c = el("article", "gaiBundle");
-      c.appendChild(el("span", "gaiBadge", "روتين كامل"));
+    var overlay = el("div", "gaiOverlay");
+    var sheet = el("div", "gaiSheet");
+    overlay.appendChild(sheet);
+    document.body.appendChild(overlay);
+    function close() { overlay.style.display = "none"; document.body.style.overflow = ""; }
+    overlay.onclick = function (e) { if (e.target === overlay) close(); };
+
+    function picture(p, cls) {
+      var box = el("div", cls, "✨");
       if (p.image_url) {
         var img = el("img");
         img.src = p.image_url; img.alt = p.name; img.loading = "lazy";
-        c.appendChild(img);
+        box.textContent = "";
+        box.appendChild(img);
       }
-      c.appendChild(el("h3", "", p.name));
-      c.appendChild(el("p", "", p.description || ""));
+      return box;
+    }
+    // تفاصيل الباقة
+    function open(p) {
+      sheet.textContent = "";
+      var x = el("button", "gaiClose", "✕");
+      x.type = "button"; x.setAttribute("aria-label", "إغلاق"); x.onclick = close;
+      sheet.appendChild(x);
+      sheet.appendChild(picture(p, "gaiBig"));
+      sheet.appendChild(el("h3", "", p.name));
+      var body = el("div", "gaiText");
+      String(p.description || "").split("\n").forEach(function (line) {
+        line = line.trim();
+        if (!line) return;
+        var cls = /^(☀|🌙)/.test(line) ? "gaiHead" : /^\d+[.\-)]/.test(line) ? "gaiStep" : "";
+        var row = el("div", cls, line);
+        row.dir = "rtl";
+        body.appendChild(row);
+      });
+      sheet.appendChild(body);
       var foot = el("div", "gaiFoot");
       var price = Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price) ? p.sale_price : p.price;
       foot.appendChild(el("strong", "", price + " $"));
       var b = el("button", "", Number(p.stock) > 0 ? "أضف الباقة للسلة" : "نفدت الكمية");
       b.type = "button";
       b.disabled = !(Number(p.stock) > 0);
-      b.onclick = function () { addToCart(String(p.id)); };
+      b.onclick = function () { close(); addToCart(String(p.id)); };
       foot.appendChild(b);
-      c.appendChild(foot);
+      sheet.appendChild(foot);
+      overlay.style.display = "flex";
+      document.body.style.overflow = "hidden";
+      sheet.scrollTop = 0;
+    }
+    // البطاقة الصغيرة: صورة واسم فقط
+    function card(p) {
+      var c = el("button", "gaiBundle");
+      c.type = "button";
+      c.appendChild(picture(p, "gaiThumb"));
+      c.appendChild(el("span", "gaiName", p.name));
+      c.onclick = function () { open(p); };
       return c;
     }
     function render() {
@@ -350,15 +386,22 @@
       ".gaiEyebrow{color:#a8865f;font-size:11px;letter-spacing:3px}",
       ".gaiBundles h2{color:#f6e7c8;background:linear-gradient(120deg,#2f271f,#6b5844);display:inline-block;padding:10px 28px;border-radius:40px;border:1px solid #d9b978;font-size:22px;margin:12px 0}",
       ".gaiSub{font-size:13px;opacity:.75;margin:0 0 18px}",
-      ".gaiBundleList{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;text-align:right}",
-      ".gaiBundle{position:relative;display:flex;flex-direction:column;padding:20px;border-radius:24px;border:1px solid #d9b978;background:linear-gradient(160deg,#3f352c,#6b5844);color:#f8ead0;box-shadow:0 16px 38px rgba(63,53,44,.28)}",
-      ".gaiBadge{align-self:flex-start;background:#d9b978;color:#2f271f;font-size:11px;font-weight:bold;padding:5px 12px;border-radius:20px}",
-      ".gaiBundle img{width:100%;height:200px;object-fit:cover;border-radius:16px;margin-top:12px}",
-      ".gaiBundle h3{font-size:18px;margin:14px 0 6px;color:#fff}",
-      ".gaiBundle p{white-space:pre-line;font-size:13px;line-height:2;margin:0 0 16px;opacity:.9;flex:1}",
-      ".gaiFoot{display:flex;justify-content:space-between;align-items:center;gap:10px}",
-      ".gaiFoot strong{font-size:20px}",
-      ".gaiFoot button{border:0;border-radius:30px;padding:12px 18px;font:inherit;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#f6e7c8,#d9b978);color:#2f271f;cursor:pointer}",
+      ".gaiBundleList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px;margin:auto}",
+      ".gaiBundle{display:flex;flex-direction:column;padding:8px;border-radius:20px;border:1px solid #d9b978;background:linear-gradient(160deg,#3f352c,#6b5844);color:#f8ead0;font:inherit;cursor:pointer;box-shadow:0 10px 24px rgba(63,53,44,.22)}",
+      ".gaiThumb{aspect-ratio:1;width:100%;border-radius:14px;overflow:hidden;background:#f3e6de;display:flex;align-items:center;justify-content:center;font-size:30px}",
+      ".gaiThumb img,.gaiBig img{width:100%;height:100%;object-fit:cover}",
+      ".gaiName{display:block;font-size:13px;font-weight:bold;line-height:1.7;padding:9px 4px 3px;text-align:center}",
+      ".gaiOverlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(30,22,15,.65);align-items:center;justify-content:center;padding:16px}",
+      ".gaiSheet{position:relative;width:100%;max-width:440px;max-height:85vh;max-height:85dvh;overflow-y:auto;background:#fffaf3;color:#3f352c;border:1px solid #d9b978;border-radius:24px;padding:18px;text-align:right}",
+      ".gaiClose{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid #d9b978;background:#fffaf3;color:#3f352c;font-size:16px;cursor:pointer}",
+      ".gaiBig{width:170px;height:170px;margin:0 auto;border-radius:18px;overflow:hidden;background:#f3e6de;display:flex;align-items:center;justify-content:center;font-size:40px}",
+      ".gaiSheet h3{text-align:center;font-size:18px;margin:14px 0 10px}",
+      ".gaiText div{font-size:14px;line-height:1.9;margin:4px 0}",
+      ".gaiText .gaiHead{font-weight:bold;font-size:15px;margin:16px 0 8px;padding:6px 14px;border-radius:12px;background:#f1e3cc}",
+      ".gaiText .gaiStep{padding:8px 12px;border:1px solid #eadcc3;border-radius:12px;background:#fff;text-align:right}",
+      ".gaiFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}",
+      ".gaiFoot strong{font-size:22px}",
+      ".gaiFoot button{border:0;border-radius:30px;padding:13px 20px;font:inherit;font-size:14px;font-weight:bold;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;cursor:pointer}",
       ".gaiFoot button:disabled{opacity:.5}",
       ".gaiBundleLink{color:#a8865f!important;font-weight:bold}",
       ".gaiBundleBtn{display:inline-block;margin:8px;padding:12px 22px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;font-size:13px;font-weight:bold;text-decoration:none}"
