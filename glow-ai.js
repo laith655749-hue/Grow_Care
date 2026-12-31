@@ -355,7 +355,7 @@
       ".gaiBadge{align-self:flex-start;background:#d9b978;color:#2f271f;font-size:11px;font-weight:bold;padding:5px 12px;border-radius:20px}",
       ".gaiBundle img{width:100%;height:200px;object-fit:cover;border-radius:16px;margin-top:12px}",
       ".gaiBundle h3{font-size:18px;margin:14px 0 6px;color:#fff}",
-      ".gaiBundle p{font-size:12px;line-height:2;margin:0 0 16px;opacity:.9;flex:1}",
+      ".gaiBundle p{white-space:pre-line;font-size:13px;line-height:2;margin:0 0 16px;opacity:.9;flex:1}",
       ".gaiFoot{display:flex;justify-content:space-between;align-items:center;gap:10px}",
       ".gaiFoot strong{font-size:20px}",
       ".gaiFoot button{border:0;border-radius:30px;padding:12px 18px;font:inherit;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#f6e7c8,#d9b978);color:#2f271f;cursor:pointer}",
