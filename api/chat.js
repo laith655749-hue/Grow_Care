@@ -8,6 +8,21 @@ const NOTES = [
   "SVR Topialyse Gel Lavant: يحتوي على عطر، نبّه صاحب البشرة الحساسة وانصحه بتجربته على منطقة صغيرة."
 ];
 
+// حماية من الإغراق: 8 رسائل، وبعدها انتظار دقيقة
+const hits = new Map();
+function waitSeconds(ip) {
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  let user = hits.get(ip);
+  if (!user || now - user.start >= 60000 && !user.until) user = { start: now, count: 0, until: 0 };
+  if (user.until && now >= user.until) user = { start: now, count: 0, until: 0 };
+  hits.set(ip, user);
+  if (user.until) return Math.ceil((user.until - now) / 1000);
+  if (++user.count <= 8) return 0;
+  user.until = now + 60000;
+  return 60;
+}
+
 export const config = { maxDuration: 60 };
 
 export default async function handler(req, res) {
@@ -15,6 +30,17 @@ export default async function handler(req, res) {
     return res.status(405).json({
       error: "Method not allowed"
     });
+  }
+
+  const ip = String(
+    req.headers?.["x-real-ip"] || req.headers?.["x-forwarded-for"] || "unknown"
+  ).split(",")[0].trim();
+  const wait = waitSeconds(ip);
+  if (wait) {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    return res.status(200).end(
+      "انتهت رسائلك هلق 🌸 انتظر " + (wait >= 60 ? "دقيقة وحدة" : wait + " ثانية") + " وبعدين ابعت من جديد."
+    );
   }
 
   try {
