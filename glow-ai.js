@@ -135,7 +135,9 @@
       keep("user", q); keep("model", answer);
       addButtons(answer, msg);
     } catch (e) {
-      msg.textContent = "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
+      msg.textContent = String(e.message).indexOf("429") === 0
+        ? "الخبيرة مشغولة هلق 🌸 جرّب بعد شوي، أو "
+        : "تأخر الرد، جرّب تبعت سؤالك مرة تانية. أو ";
       var l = document.createElement("a");
       l.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(q);
       l.target = "_blank"; l.rel = "noopener"; l.textContent = "اسألنا على واتساب";
