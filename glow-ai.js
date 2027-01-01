@@ -84,6 +84,7 @@
         wrap.appendChild(b);
       });
       after.parentNode.insertBefore(wrap, after.nextSibling);
+      after.parentNode.scrollTop = after.parentNode.scrollHeight;
     } catch (e) {}
   }
 
