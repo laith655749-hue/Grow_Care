@@ -403,7 +403,6 @@
       ".gaiFoot strong{font-size:22px}",
       ".gaiFoot button{border:0;border-radius:30px;padding:13px 20px;font:inherit;font-size:14px;font-weight:bold;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;cursor:pointer}",
       ".gaiFoot button:disabled{opacity:.5}",
-      ".gaiBundleLink{color:#a8865f!important;font-weight:bold}",
       ".gaiBundleBtn{display:inline-block;margin:8px;padding:12px 22px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;font-size:13px;font-weight:bold;text-decoration:none}"
     ].join("");
     document.head.appendChild(css);
@@ -424,7 +423,7 @@
       ".nav-links{justify-content:center!important;flex-wrap:nowrap!important;gap:6px!important;padding-bottom:6px!important}",
       ".nav-links a{white-space:nowrap;padding:8px 11px;border-radius:30px;border:1px solid #e3d3b6;background:#fffaf1;color:#57483b;font-size:12px;font-weight:700}",
       "body.dark-mode .nav-links a{background:#302b27;color:#f2e9df;border-color:#51463d}",
-      ".nav-links a.gaiBundleLink{background:linear-gradient(135deg,#3f3329,#6e5943);color:#fbeecf!important;border-color:#d9b978}",
+      ".nav-links a.gaiOn{background:linear-gradient(135deg,#3f3329,#6e5943);color:#fbeecf!important;border-color:#d9b978}",
       "@media(max-width:400px){.nav-links{gap:4px!important}.nav-links a{padding:7px 7px;font-size:11px}}",
       "h1,h2,h3,.gaiName,#glowAIHeader strong{font-family:'Almarai',Arial,sans-serif}",
       ".logo{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:4px}",
@@ -435,9 +434,6 @@
       L + ".hero{background:radial-gradient(700px 400px at 80% 10%,#fff8ec,transparent),linear-gradient(135deg,#f6ede4,#ecdccd 55%,#f8f3ea)}",
       ".hero h1{font-size:clamp(40px,8vw,64px);line-height:1.4}",
       L + ".hero h1 span{background:linear-gradient(100deg,#8a6b42,#d4b47c 45%,#8a6b42);-webkit-background-clip:text;background-clip:text;color:transparent}",
-      ".hero-image{border-radius:170px 170px 24px 24px;border:1px solid #d9b978;padding:8px;background:#fffaf2;box-shadow:0 30px 60px #57483b26}",
-      ".hero-image img{border-radius:162px 162px 18px 18px}",
-      ".hero-image:after{display:none}",
       ".eyebrow{letter-spacing:4px}",
       ".section-head h2{font-size:32px}",
       ".section-head h2:after{content:'✦';display:block;font-size:13px;color:#c2a06b;width:170px;margin:6px auto 0;background:linear-gradient(90deg,transparent,#c9a970,transparent) center/100% 1px no-repeat;text-shadow:0 0 8px #faf7f2,0 0 8px #faf7f2}",
@@ -458,6 +454,18 @@
       ".gaiShow{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)!important}"
     ].join("\n");
     document.head.appendChild(css);
+
+    // يضوي بس القسم اللي انكبس
+    function light(hash) {
+      Array.prototype.forEach.call(document.querySelectorAll(".nav-links a"), function (a) {
+        a.classList.toggle("gaiOn", a.getAttribute("href") === hash);
+      });
+    }
+    light(document.querySelector('.nav-links a[href="' + (location.hash || "#home") + '"]') ? location.hash || "#home" : "#home");
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && document.querySelector('.nav-links a[href="' + a.getAttribute("href") + '"]')) light(a.getAttribute("href"));
+    });
 
     // ظهور ناعم مع النزول بالصفحة
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
