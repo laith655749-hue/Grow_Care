@@ -32,16 +32,35 @@
   // هي الأسئلة بنجاوبها فوراً لأنها خاصة بالمتجر
   var STORE = ["توصيل", "كيف اطلب", "تتبع", "سعر"];
 
-  // ---------- أرشيف المحادثة (محفوظ بجهاز الزبون) ----------
-  var KEY = "glowcare_ai_chat";
-  var saved = [];
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
-  function keep(role, text) {
-    saved.push({ role: role, text: text });
-    saved = saved.slice(-100);
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  // ---------- أرشيف المحادثات (محفوظ بجهاز الزبون) ----------
+  var KEY = "glowcare_ai_chats";
+  var chats = [], current = null, history = [];
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(chats)); } catch (e) {} }
+  function titleOf(text) {
+    return text.indexOf("عملت تحليل البشرة") === 0 ? "تحليل البشرة" : text.slice(0, 40);
   }
-  var history = saved.slice(-8);
+  try { chats = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  try {
+    var old = JSON.parse(localStorage.getItem("glowcare_ai_chat"));
+    if (old && old.length) {
+      chats.unshift({ id: "old", title: titleOf(old[0].text), time: Date.now(), msgs: old });
+      persist();
+    }
+    localStorage.removeItem("glowcare_ai_chat");
+  } catch (e) {}
+  function use(chat) {
+    current = chat;
+    history = chat ? chat.msgs.slice(-8) : [];
+  }
+  use(chats[0] || null);
+  function keep(role, text) {
+    if (!current) current = { id: String(Date.now()), title: titleOf(text), msgs: [] };
+    current.msgs.push({ role: role, text: text });
+    current.msgs = current.msgs.slice(-100);
+    current.time = Date.now();
+    chats = [current].concat(chats.filter(function (c) { return c !== current; })).slice(0, 20);
+    persist();
+  }
 
   // ---------- أزرار "أضف للسلة" للمنتجات المذكورة بالجواب ----------
   function plain(x) {
@@ -96,7 +115,7 @@
     }
 
     button.disabled = true;
-    var msg = add("عم فكّر... ✨", "glowAIBot");
+    var msg = add("عم فكّر...", "glowAIBot");
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, 58000);
     var items = [];
@@ -190,9 +209,11 @@
   });
   document.getElementById("glowAIMessages").appendChild(chips);
 
-  // عرض المحادثة القديمة
+  // عرض المحادثة الحالية
   var box = document.getElementById("glowAIMessages");
   var welcome = box.querySelector(".glowAIMessage");
+  var win = document.getElementById("glowAIWindow");
+  var header = document.getElementById("glowAIHeader");
   function show(item) {
     var d = document.createElement("div");
     d.className = "glowAIMessage " + (item.role === "user" ? "glowAIUser" : "glowAIBot");
@@ -200,29 +221,159 @@
     d.textContent = item.text;
     box.appendChild(d);
   }
-  saved.forEach(show);
-
-  // عند فتح الشات ننزل لآخر رسالة
-  document.getElementById("glowAIButton").addEventListener("click", function () {
-    box.scrollTop = box.scrollHeight;
-  });
-
-  // زر مسح المحادثة
-  var del = document.createElement("button");
-  del.type = "button";
-  del.textContent = "مسح المحادثة";
-  del.style.cssText = "background:none;border:1px solid #d9b978;color:#f8ead0;border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer";
-  del.onclick = function () {
-    if (document.getElementById("glowAISend").disabled) return;
-    if (!confirm("بدك تمسح المحادثة كلها؟")) return;
-    saved = []; history = [];
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    Array.prototype.slice.call(box.children).forEach(function (el) {
-      if (el !== welcome && el !== chips) box.removeChild(el);
+  function render() {
+    Array.prototype.slice.call(box.children).forEach(function (node) {
+      if (node !== welcome && node !== chips) box.removeChild(node);
     });
+    if (current) current.msgs.forEach(show);
+    box.scrollTop = current ? box.scrollHeight : 0;
+  }
+  render();
+
+  // ---------- قائمة التلت خطوط ----------
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    if (tag === "button") e.type = "button";
+    return e;
+  }
+  var shade = make("div", "gaiShade");
+  var menu = make("div", "gaiMenu");
+  shade.appendChild(menu);
+  win.appendChild(shade);
+  function closeMenu() { shade.style.display = "none"; }
+  function busy() {
+    if (!document.getElementById("glowAISend").disabled) return false;
+    alert("استنى شوي ليخلص الرد");
+    return true;
+  }
+  function goTo(id) {
+    closeMenu();
+    toggleGlowAI();
+    var target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+  }
+  function drawMenu() {
+    menu.textContent = "";
+    var top = make("div", "gaiMenuTop");
+    top.appendChild(make("b", "", "القائمة"));
+    var x = make("button", "gaiIcon", "✕");
+    x.setAttribute("aria-label", "إغلاق القائمة");
+    x.onclick = closeMenu;
+    top.appendChild(x);
+    menu.appendChild(top);
+
+    var fresh = make("button", "gaiNew", "➕ محادثة جديدة");
+    fresh.onclick = function () { if (busy()) return; use(null); render(); closeMenu(); };
+    menu.appendChild(fresh);
+
+    menu.appendChild(make("div", "gaiLabel", "المحادثات السابقة"));
+    var rows = make("div", "gaiRows");
+    if (!chats.length) rows.appendChild(make("div", "gaiEmpty", "ما في محادثات لسا"));
+    chats.forEach(function (c) {
+      var row = make("div", "gaiRow" + (c === current ? " gaiNow" : ""));
+      var open = make("button", "gaiOpenChat");
+      open.appendChild(make("span", "", c.title));
+      var d = new Date(c.time);
+      open.appendChild(make("small", "", d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear()));
+      open.onclick = function () { if (busy()) return; use(c); render(); closeMenu(); };
+      var bin = make("button", "gaiIcon", "🗑️");
+      bin.setAttribute("aria-label", "حذف المحادثة");
+      bin.onclick = function () {
+        if (busy() || !confirm("بدك تحذف هالمحادثة؟")) return;
+        chats = chats.filter(function (z) { return z !== c; });
+        persist();
+        if (c === current) { use(null); render(); }
+        drawMenu();
+      };
+      row.appendChild(open);
+      row.appendChild(bin);
+      rows.appendChild(row);
+    });
+    menu.appendChild(rows);
+
+    var links = make("div", "gaiLinks");
+    var skin = make("button", "", "🔍 محلل البشرة");
+    skin.onclick = function () { goTo("skinAnalyzer"); };
+    links.appendChild(skin);
+    var bundles = document.getElementById("bundles");
+    if (bundles && bundles.style.display !== "none") {
+      var pack = make("button", "", "🎁 باقات الروتين");
+      pack.onclick = function () { goTo("bundles"); };
+      links.appendChild(pack);
+    }
+    var wa = make("a", "", "💬 تواصل معنا على واتساب");
+    wa.href = "https://wa.me/" + WA; wa.target = "_blank"; wa.rel = "noopener";
+    links.appendChild(wa);
+    if (chats.length) {
+      var all = make("button", "gaiDanger", "حذف كل المحادثات");
+      all.onclick = function () {
+        if (busy() || !confirm("بدك تحذف كل المحادثات؟")) return;
+        chats = []; persist(); use(null); render(); drawMenu();
+      };
+      links.appendChild(all);
+    }
+    menu.appendChild(links);
+  }
+  shade.onclick = function (e) { if (e.target === shade) closeMenu(); };
+
+  var burger = make("button", "gaiBurger", "☰");
+  burger.setAttribute("aria-label", "القائمة");
+  burger.onclick = function () { drawMenu(); shade.style.display = "block"; };
+  header.insertBefore(burger, header.firstChild);
+
+  // ---------- حجم النافذة (بتتظبط كمان وقت يطلع الكيبورد) ----------
+  function fit() {
+    var vv = window.visualViewport;
+    if (!vv || window.innerWidth >= 600 || win.style.display !== "block") return;
+    win.style.setProperty("top", (vv.offsetTop + 8) + "px", "important");
+    win.style.setProperty("height", (vv.height - 16) + "px", "important");
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fit);
+    window.visualViewport.addEventListener("scroll", fit);
+  }
+  var toggle = window.toggleGlowAI;
+  window.toggleGlowAI = function () {
+    toggle();
+    closeMenu();
+    fit();
+    box.scrollTop = box.scrollHeight;
   };
-  var header = document.getElementById("glowAIHeader");
-  header.insertBefore(del, header.lastElementChild);
+
+  var big = document.createElement("style");
+  big.textContent = [
+    "#glowAIWindow{position:fixed!important;z-index:100000!important;top:auto!important;bottom:10px!important;width:min(460px,calc(100vw - 16px))!important;max-width:none!important;height:min(700px,calc(100vh - 20px));max-height:none!important;flex-direction:column}",
+    "#glowAIWindow[style*='block']{display:flex!important}",
+    "@media(max-width:599px){#glowAIWindow{left:8px!important;right:8px!important;width:auto!important;bottom:auto!important;top:8px!important;height:calc(100vh - 16px);height:calc(100dvh - 16px)}}",
+    "#glowAIHeader{display:flex!important;align-items:center;gap:12px;flex:none}",
+    "#glowAIHeader strong{flex:1;text-align:right}",
+    "#glowAIMessages{flex:1!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important}",
+    ".glowAIMessage{font-size:15.5px!important;line-height:2!important;padding:12px 16px!important;max-width:92%!important}",
+    "#glowAIInputArea{flex:none}",
+    ".gaiChips button{font-size:14px!important}",
+    ".gaiBurger{background:none;border:1px solid #d9b978;color:#f8ead0;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer}",
+    ".gaiShade{display:none;position:absolute;inset:0;z-index:5;background:rgba(30,22,15,.5)}",
+    ".gaiMenu{position:absolute;top:0;bottom:0;right:0;width:82%;max-width:330px;display:flex;flex-direction:column;gap:10px;padding:14px;background:#fffaf3;color:#3f352c;text-align:right;direction:rtl;border-left:1px solid #d9b978;animation:gaiSlide .25s ease}",
+    "@keyframes gaiSlide{from{transform:translateX(100%)}to{transform:none}}",
+    ".gaiMenu button,.gaiMenu a{font:inherit;font-size:14px;cursor:pointer;text-decoration:none}",
+    ".gaiMenuTop{display:flex;justify-content:space-between;align-items:center;font-size:17px}",
+    ".gaiIcon{background:none;border:0;color:#3f352c;padding:8px;font-size:16px!important}",
+    ".gaiNew{border:1px solid #d9b978;border-radius:30px;padding:12px;font-weight:bold!important;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8}",
+    ".gaiLabel{font-size:12px;color:#a18465;margin-top:4px}",
+    ".gaiRows{flex:1;min-height:60px;overflow-y:auto;overscroll-behavior:contain}",
+    ".gaiRow{display:flex;align-items:center;gap:4px;border:1px solid #eadcc3;border-radius:14px;background:#fff;margin-bottom:8px;padding:0 4px}",
+    ".gaiRow.gaiNow{border-color:#a18465;background:#f5ebda}",
+    ".gaiOpenChat{flex:1;min-width:0;background:none;border:0;color:#3f352c;text-align:right;padding:9px 8px}",
+    ".gaiOpenChat span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".gaiOpenChat small{font-size:11px;color:#a18465}",
+    ".gaiEmpty{font-size:13px;color:#a18465;text-align:center;padding:16px}",
+    ".gaiLinks{display:flex;flex-direction:column;gap:7px;border-top:1px solid #eadcc3;padding-top:10px}",
+    ".gaiLinks button,.gaiLinks a{display:block;text-align:right;padding:10px 12px;border:1px solid #eadcc3;border-radius:12px;background:#fff;color:#3f352c}",
+    ".gaiLinks .gaiDanger{color:#a34b43;text-align:center}"
+  ].join("\n");
+  document.head.appendChild(big);
 
   // ---------- ربط محلل البشرة بالخبيرة ----------
   function picked(name) {
@@ -236,7 +387,7 @@
     var ask = document.createElement("button");
     ask.type = "button";
     ask.className = "gaiAsk";
-    ask.textContent = "✨ خلّي خبيرة Glow AI تعملك روتينك الخاص";
+    ask.textContent = "خلّي خبيرة Glow AI تعملك روتينك الخاص";
     ask.onclick = function () {
       if (document.getElementById("glowAISend").disabled) return;
       var lines = [["نوع بشرتي", "skinType"], ["المشكلات", "skinConcern"], ["بعد الغسل", "afterWash"],
@@ -282,7 +433,7 @@
     section.style.display = "none";
     var list = el("div", "gaiBundleList");
     section.appendChild(el("div", "gaiEyebrow", "GLOW CARE ROUTINES"));
-    section.appendChild(el("h2", "", "باقات الروتين ✨"));
+    section.appendChild(el("h2", "", "باقات الروتين"));
     section.appendChild(el("p", "gaiSub", "روتين كامل بخطوات مرتبة، اختاري باقة بشرتك."));
     section.appendChild(list);
     products.parentNode.insertBefore(section, products);
@@ -290,14 +441,14 @@
     var links = [];
     var menu = document.querySelector('a[href="#products"]');
     if (menu) {
-      var link = el("a", "gaiBundleLink", "الباقات ✨");
+      var link = el("a", "gaiBundleLink", "الباقات");
       link.href = "#bundles";
       menu.parentNode.insertBefore(link, menu);
       links.push(link);
     }
     var hero = document.querySelector('a.primary-btn[href="#products"]');
     if (hero) {
-      var big = el("a", "gaiBundleBtn", "✨ باقات الروتين");
+      var big = el("a", "gaiBundleBtn", "باقات الروتين");
       big.href = "#bundles";
       hero.parentNode.insertBefore(big, hero.nextSibling);
       links.push(big);
@@ -311,7 +462,7 @@
     overlay.onclick = function (e) { if (e.target === overlay) close(); };
 
     function picture(p, cls) {
-      var box = el("div", cls, "✨");
+      var box = el("div", cls, "GC");
       if (p.image_url) {
         var img = el("img");
         img.src = p.image_url; img.alt = p.name; img.loading = "lazy";
@@ -497,5 +648,25 @@
       var area = document.getElementById(id);
       if (area) new MutationObserver(scan).observe(area, { childList: true, subtree: true });
     });
+  })();
+
+  // ---------- إخفاء رمز النجوم من كل الموقع ----------
+  (function () {
+    var star = /\u2728\s*/g;
+    function clean(node) {
+      if (node.nodeType === 3) {
+        if (node.nodeValue.indexOf("\u2728") > -1) node.nodeValue = node.nodeValue.replace(star, "").replace(/\s+$/, "");
+        return;
+      }
+      if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(node.tagName)) return;
+      for (var c = node.firstChild; c; c = c.nextSibling) clean(c);
+    }
+    clean(document.body);
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (m.type === "characterData") clean(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, clean);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   })();
 })();
