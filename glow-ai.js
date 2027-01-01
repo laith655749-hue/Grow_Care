@@ -290,7 +290,7 @@
     var links = [];
     var menu = document.querySelector('a[href="#products"]');
     if (menu) {
-      var link = el("a", "gaiBundleLink", "✨ الباقات");
+      var link = el("a", "gaiBundleLink", "الباقات ✨");
       link.href = "#bundles";
       menu.parentNode.insertBefore(link, menu);
       links.push(link);
@@ -413,14 +413,20 @@
   (function () {
     var font = document.createElement("link");
     font.rel = "stylesheet";
-    font.href = "https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap";
+    font.href = "https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap";
     document.head.appendChild(font);
 
     var L = "body:not(.dark-mode) ";
     var css = document.createElement("style");
     css.textContent = [
-      "body,button,input,textarea,select{font-family:'Tajawal',Arial,sans-serif}",
-      "h1,h2,h3,.gaiName,#glowAIHeader strong{font-family:'El Messiri','Tajawal',serif}",
+      "body,button,input,textarea,select{font-family:'Almarai',Arial,sans-serif}",
+      ".nav-links a[href='#offers'],.nav-links a[href='#faq']{display:none!important}",
+      ".nav-links{justify-content:center!important;flex-wrap:nowrap!important;gap:6px!important;padding-bottom:6px!important}",
+      ".nav-links a{white-space:nowrap;padding:8px 11px;border-radius:30px;border:1px solid #e3d3b6;background:#fffaf1;color:#57483b;font-size:12px;font-weight:700}",
+      "body.dark-mode .nav-links a{background:#302b27;color:#f2e9df;border-color:#51463d}",
+      ".nav-links a.gaiBundleLink{background:linear-gradient(135deg,#3f3329,#6e5943);color:#fbeecf!important;border-color:#d9b978}",
+      "@media(max-width:400px){.nav-links{gap:4px!important}.nav-links a{padding:7px 7px;font-size:11px}}",
+      "h1,h2,h3,.gaiName,#glowAIHeader strong{font-family:'Almarai',Arial,sans-serif}",
       ".logo{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:4px}",
       L + "{background:radial-gradient(1200px 500px at 50% 0,#fffdf9,#f8f3ec 70%)}",
       ".top-note{background:linear-gradient(100deg,#2f271f,#6b5844 35%,#b39462 50%,#6b5844 65%,#2f271f);background-size:250% 100%;animation:gaiShine 9s linear infinite;color:#fbf0d8;letter-spacing:1px}",
