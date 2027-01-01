@@ -408,4 +408,80 @@
     ].join("");
     document.head.appendChild(css);
   })();
+
+  // ---------- اللمسة الفخمة (لإلغائها احذف هالقسم) ----------
+  (function () {
+    var font = document.createElement("link");
+    font.rel = "stylesheet";
+    font.href = "https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap";
+    document.head.appendChild(font);
+
+    var L = "body:not(.dark-mode) ";
+    var css = document.createElement("style");
+    css.textContent = [
+      "body,button,input,textarea,select{font-family:'Tajawal',Arial,sans-serif}",
+      "h1,h2,h3,.gaiName,#glowAIHeader strong{font-family:'El Messiri','Tajawal',serif}",
+      ".logo{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:4px}",
+      L + "{background:radial-gradient(1200px 500px at 50% 0,#fffdf9,#f8f3ec 70%)}",
+      ".top-note{background:linear-gradient(100deg,#2f271f,#6b5844 35%,#b39462 50%,#6b5844 65%,#2f271f);background-size:250% 100%;animation:gaiShine 9s linear infinite;color:#fbf0d8;letter-spacing:1px}",
+      "@keyframes gaiShine{from{background-position:100% 0}to{background-position:-150% 0}}",
+      "header{border-bottom:1px solid #d9b97866!important;box-shadow:0 8px 30px #57483b0f}",
+      L + ".hero{background:radial-gradient(700px 400px at 80% 10%,#fff8ec,transparent),linear-gradient(135deg,#f6ede4,#ecdccd 55%,#f8f3ea)}",
+      ".hero h1{font-size:clamp(40px,8vw,64px);line-height:1.4}",
+      L + ".hero h1 span{background:linear-gradient(100deg,#8a6b42,#d4b47c 45%,#8a6b42);-webkit-background-clip:text;background-clip:text;color:transparent}",
+      ".hero-image{border-radius:170px 170px 24px 24px;border:1px solid #d9b978;padding:8px;background:#fffaf2;box-shadow:0 30px 60px #57483b26}",
+      ".hero-image img{border-radius:162px 162px 18px 18px}",
+      ".hero-image:after{display:none}",
+      ".eyebrow{letter-spacing:4px}",
+      ".section-head h2{font-size:32px}",
+      ".section-head h2:after{content:'✦';display:block;font-size:13px;color:#c2a06b;width:170px;margin:6px auto 0;background:linear-gradient(90deg,transparent,#c9a970,transparent) center/100% 1px no-repeat;text-shadow:0 0 8px #faf7f2,0 0 8px #faf7f2}",
+      "body.dark-mode .section-head h2:after{text-shadow:none}",
+      ".primary-btn,.add-btn:not(:disabled),.checkout-btn:not(:disabled),.category-btn.active{background:linear-gradient(135deg,#3f3329,#6e5943 60%,#8a7050)!important;color:#fbeecf!important;border:1px solid #d9b978!important;border-radius:40px!important;box-shadow:0 8px 20px #57483b2e}",
+      ".primary-btn:active,.add-btn:active,.checkout-btn:active{transform:scale(.97)}",
+      L + ".product-card," + L + ".feature," + L + ".faq-item," + L + ".delivery-card," + L + ".review-note," + L + ".about-card{background:linear-gradient(180deg,#fff,#fffbf5);border:1px solid #e9dcc4;border-radius:22px;box-shadow:0 12px 30px #57483b12}",
+      L + ".product-image{background:radial-gradient(circle at 50% 35%,#fff,#f5ede2)}",
+      ".product-image{border-bottom:1px solid #d9b97855}",
+      ".product-info h3{font-size:15px}",
+      ".price{font-size:19px;font-family:Georgia,serif}",
+      ".tool-btn,.category-btn,.nav-btn{border-radius:30px;border-color:#e3d3b6}",
+      ".sale-badge{background:linear-gradient(135deg,#8c3f3a,#b9655c);border-radius:30px;border:1px solid #e9c79a}",
+      L + ".search-wrap input{border-color:#e3d3b6;box-shadow:0 10px 28px #57483b14}",
+      "footer{background:linear-gradient(160deg,#2f271f,#57483b)!important;border-top:2px solid #d9b978}",
+      "body.dark-mode footer{color:#f2e9df}",
+      ".gaiHide{opacity:0;transform:translateY(26px)}",
+      ".gaiShow{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)!important}"
+    ].join("\n");
+    document.head.appendChild(css);
+
+    // ظهور ناعم مع النزول بالصفحة
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || !("IntersectionObserver" in window)) return;
+    var watch = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var e = en.target;
+        watch.unobserve(e);
+        setTimeout(function () {
+          e.classList.add("gaiShow");
+          e.classList.remove("gaiHide");
+          setTimeout(function () { e.classList.remove("gaiShow"); }, 800);
+        }, Math.min(n++, 5) * 90);
+      });
+    }, { threshold: 0.08 });
+    function scan() {
+      var all = document.querySelectorAll(".section-head,.feature,.product-card,.gaiBundle,.offer-banner,.about-card,.about-art,.delivery-card,.faq-item,.review-note,.skin-intro");
+      Array.prototype.forEach.call(all, function (e) {
+        if (e.gaiSeen) return;
+        e.gaiSeen = true;
+        e.classList.add("gaiHide");
+        watch.observe(e);
+      });
+    }
+    scan();
+    ["productsGrid", "bundles"].forEach(function (id) {
+      var area = document.getElementById(id);
+      if (area) new MutationObserver(scan).observe(area, { childList: true, subtree: true });
+    });
+  })();
 })();
