@@ -352,7 +352,7 @@
     "#glowAIHeader strong{flex:1;text-align:right}",
     "#glowAIMessages{flex:1!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important}",
     ".glowAIMessage{font-size:15.5px!important;line-height:2!important;padding:12px 16px!important;max-width:92%!important}",
-    "#glowAIInputArea{flex:none}",
+    "#glowAIInputArea{position:static!important;flex:none}",
     ".gaiChips button{font-size:14px!important}",
     ".gaiBurger{background:none;border:1px solid #d9b978;color:#f8ead0;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer}",
     ".gaiShade{display:none;position:absolute;inset:0;z-index:5;background:rgba(30,22,15,.5)}",
