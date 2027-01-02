@@ -237,6 +237,11 @@ margin-top:10px;
 <label for="productActive">إظهار المنتج في المتجر</label>
 </div>
 
+<div class="check-row">
+<input id="productPreorder" type="checkbox">
+<label for="productPreorder">حسب الطلب (ما عندي ياه، بجيبو لما ينطلب)</label>
+</div>
+
 <button id="saveProductButton" onclick="saveProduct()">إضافة المنتج</button>
 <button id="cancelEditButton" class="secondary hidden" onclick="resetProductForm()">إلغاء التعديل</button>
 <div id="productMessage" class="message"></div>
@@ -849,7 +854,8 @@ const message=document.getElementById("productMessage");
 const button=document.getElementById("saveProductButton");
 
 const name=document.getElementById("productName").value.trim();
-const description=document.getElementById("productDescription").value.trim();
+let description=document.getElementById("productDescription").value.replace(/\(حسب الطلب\)/g,"").trim();
+if(document.getElementById("productPreorder").checked)description=("(حسب الطلب) "+description).trim();
 const ingredients=document.getElementById("productIngredients").value.trim();
 const price=Number(document.getElementById("productPrice").value);
 const category=document.getElementById("productCategory").value.trim();
@@ -1025,7 +1031,8 @@ editingProductId=id;
 currentImageUrl=data.image_url||"";
 
 document.getElementById("productName").value=data.name||"";
-document.getElementById("productDescription").value=data.description||"";
+document.getElementById("productDescription").value=String(data.description||"").replace(/\(حسب الطلب\)/g,"").trim();
+document.getElementById("productPreorder").checked=String(data.description||"").includes("(حسب الطلب)");
 document.getElementById("productIngredients").value=data.ingredients||"";
 document.getElementById("productPrice").value=data.price??"";
 document.getElementById("productCategory").value=data.category||"";
@@ -1058,6 +1065,7 @@ currentImageUrl="";
 
 document.getElementById("productName").value="";
 document.getElementById("productDescription").value="";
+document.getElementById("productPreorder").checked=false;
 document.getElementById("productIngredients").value="";
 document.getElementById("productPrice").value="";
 document.getElementById("productCategory").value="";
