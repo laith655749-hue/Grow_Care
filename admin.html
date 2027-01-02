@@ -211,6 +211,10 @@ margin-top:10px;
 </div>
 
 <div id="ordersSection">
+<details id="referralsBox" ontoggle="if(this.open)loadReferrals()" style="margin:12px 0">
+<summary>🎁 روابط الرفيقات</summary>
+<div id="referralsList"></div>
+</details>
 <div class="section-heading">
 <h2>طلبات الزبائن</h2>
 <span class="small" id="ordersCount"></span>
@@ -231,6 +235,19 @@ margin-top:10px;
 <label class="field-label">صورة المنتج</label>
 <input id="productImage" type="file" accept="image/*" onchange="previewImage()">
 <img id="preview" class="hidden" alt="معاينة الصورة">
+
+<div id="usageBox" style="border:1px solid #d9b978;border-radius:14px;padding:12px;margin:12px 0">
+<label class="field-label">تعليمات الاستعمال (بتظهر برف الزبون)</label>
+<button type="button" class="secondary" id="usageAIButton" onclick="suggestUsage()">ابحث بالذكاء واقترح</button>
+<div id="usageNote" class="message"></div>
+<div class="check-row"><input id="usageAm" type="checkbox"><label for="usageAm">الصبح</label></div>
+من <input id="usageAmFrom" type="time" value="07:00"> لـ <input id="usageAmTo" type="time" value="10:00">
+<div class="check-row"><input id="usagePm" type="checkbox"><label for="usagePm">المسا</label></div>
+من <input id="usagePmFrom" type="time" value="20:00"> لـ <input id="usagePmTo" type="time" value="23:00">
+<div>الأيام: <label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="0" checked style="width:auto"> الأحد</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="1" checked style="width:auto"> الإثنين</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="2" checked style="width:auto"> التلاتا</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="3" checked style="width:auto"> الأربعا</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="4" checked style="width:auto"> الخميس</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="5" checked style="width:auto"> الجمعة</label><label style="display:inline-block;margin:4px 0 4px 10px"><input type="checkbox" class="usageDay" value="6" checked style="width:auto"> السبت</label></div>
+<input id="usageRemove" type="number" min="0" placeholder="بعد كم دقيقة ينشال أو ينغسل؟ (فاضي = ما ينشال)">
+<textarea id="usageHow" placeholder="طريقة الاستعمال بسطر أو سطرين"></textarea>
+</div>
 
 <div class="check-row">
 <input id="productActive" type="checkbox" checked>
@@ -890,7 +907,7 @@ if(file.size>5*1024*1024)throw new Error("حجم الصورة أكبر من 5 م
 image_url=await uploadProductImage(file);
 }
 
-const product={name,description,ingredients,price,category,stock,active,image_url};
+const product={name,description,ingredients,price,category,stock,active,image_url,usage:readUsage()};
 
 let result;
 
@@ -1033,6 +1050,7 @@ currentImageUrl=data.image_url||"";
 document.getElementById("productName").value=data.name||"";
 document.getElementById("productDescription").value=String(data.description||"").replace(/\(حسب الطلب\)/g,"").trim();
 document.getElementById("productPreorder").checked=String(data.description||"").includes("(حسب الطلب)");
+fillUsage(data.usage);
 document.getElementById("productIngredients").value=data.ingredients||"";
 document.getElementById("productPrice").value=data.price??"";
 document.getElementById("productCategory").value=data.category||"";
@@ -1066,6 +1084,7 @@ currentImageUrl="";
 document.getElementById("productName").value="";
 document.getElementById("productDescription").value="";
 document.getElementById("productPreorder").checked=false;
+fillUsage(null);
 document.getElementById("productIngredients").value="";
 document.getElementById("productPrice").value="";
 document.getElementById("productCategory").value="";
@@ -1305,5 +1324,56 @@ await checkAdmin();
 })();
 </script>
 
+
+<script>
+function val(id){return document.getElementById(id).value}
+function readUsage(){
+const am=document.getElementById("usageAm").checked,pm=document.getElementById("usagePm").checked;
+if(!am&&!pm)return null;
+return {
+am:am?[val("usageAmFrom"),val("usageAmTo")]:null,
+pm:pm?[val("usagePmFrom"),val("usagePmTo")]:null,
+days:[...document.querySelectorAll(".usageDay:checked")].map(x=>Number(x.value)),
+remove:Number(val("usageRemove"))||0,
+how:val("usageHow").trim()
+};
+}
+function fillUsage(u){
+const set=(id,v)=>document.getElementById(id).value=v;
+document.getElementById("usageAm").checked=!!(u&&u.am);
+document.getElementById("usagePm").checked=!!(u&&u.pm);
+set("usageAmFrom",u?.am?.[0]||"07:00");set("usageAmTo",u?.am?.[1]||"10:00");
+set("usagePmFrom",u?.pm?.[0]||"20:00");set("usagePmTo",u?.pm?.[1]||"23:00");
+document.querySelectorAll(".usageDay").forEach(x=>x.checked=!u||!u.days||u.days.includes(Number(x.value)));
+set("usageRemove",u?.remove||"");set("usageHow",u?.how||"");
+document.getElementById("usageNote").textContent="";
+}
+async function suggestUsage(){
+const name=val("productName").trim(),note=document.getElementById("usageNote"),button=document.getElementById("usageAIButton");
+if(!name){note.textContent="اكتب اسم المنتج أولاً.";return;}
+button.disabled=true;note.textContent="عم يبحث...";
+try{
+const {data:{session}}=await db.auth.getSession();
+const res=await fetch("/api/usage",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session?.access_token},
+body:JSON.stringify({name,ingredients:val("productIngredients")})});
+const out=await res.json();
+if(!res.ok)throw new Error(out.error||"تعذر الاقتراح");
+const u=out.usage;
+fillUsage({am:u.am?["07:00","10:00"]:null,pm:u.pm?["20:00","23:00"]:null,days:u.days,remove:u.remove,how:u.how});
+note.textContent=(out.searched?"اقتراح من بحث. ":"انتبه: اقتراح بدون بحث. ")+"قارنو مع علبة المنتج، وبعدين احفظ.";
+}catch(e){note.textContent=e.message;}
+button.disabled=false;
+}
+async function loadReferrals(){
+const box=document.getElementById("referralsList");
+box.textContent="جار التحميل...";
+const {data,error}=await db.rpc("admin_referrals");
+if(error){box.textContent="تعذر التحميل: "+error.message;return;}
+if(!data.length){box.textContent="ما حدا عمل رابط لسا.";return;}
+box.innerHTML=data.map(r=>`<p><strong>${escapeHTML(r.name)}</strong> - ${escapeHTML(r.phone)}
+${r.reward_ready?"<br>✅ خصمها 10% جاهز":""}
+${r.friends.map(f=>`<br>↳ ${escapeHTML(f.name)}: ${f.status==="delivered"?"تم التوصيل":f.status==="cancelled"?"ملغي":"قيد الطلب"}${f.rank?" (خصم "+(f.rank===1?10:5)+"%)":""}`).join("")}</p>`).join("");
+}
+</script>
 </body>
 </html>
