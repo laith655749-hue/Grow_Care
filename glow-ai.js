@@ -492,7 +492,7 @@
       sheet.appendChild(body);
       var foot = el("div", "gaiFoot");
       var price = Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price) ? p.sale_price : p.price;
-      foot.appendChild(el("strong", "", price + " $"));
+      foot.appendChild(el("strong", "gaiBundlePrice", price + " $"));
       var b = el("button", "", Number(p.stock) > 0 ? "أضف الباقة للسلة" : "نفدت الكمية");
       b.type = "button";
       b.disabled = !(Number(p.stock) > 0);
@@ -831,5 +831,345 @@
       more.appendChild(row);
       details.querySelector(".product-detail-layout").appendChild(more);
     }).observe(details, { childList: true });
+  })();
+  // ---------- رابط الرفيقة + رف منتجاتي + مناسبتي ----------
+  (function () {
+    var SITE = "https://glowcare-store.vercel.app/";
+    function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+    function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function make(tag, cls, text) {
+      var d = document.createElement(tag);
+      if (cls) d.className = cls;
+      if (text) d.textContent = text;
+      return d;
+    }
+    function button(text, fn, cls) {
+      var b = make("button", cls || "gaiGold", text);
+      b.type = "button";
+      b.onclick = fn;
+      return b;
+    }
+
+    var css = document.createElement("style");
+    css.textContent = [
+      ".gaiHub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:700px;margin:20px auto;padding:0 14px;direction:rtl}",
+      ".gaiHub button{font:inherit;font-size:13px;font-weight:bold;line-height:1.8;padding:16px 6px;border-radius:18px;border:1px solid #d9b978;background:#fbf5e9;color:#4a3d31;cursor:pointer}",
+      ".gaiHub span{display:block;font-size:24px}",
+      ".gaiBack{position:fixed;inset:0;z-index:99000;background:#0009;display:flex;align-items:flex-end;justify-content:center}",
+      ".gaiPanel{direction:rtl;text-align:right;width:min(520px,100%);max-height:88vh;overflow:auto;background:#fffdf9;color:#40372f;border-radius:24px 24px 0 0;padding:20px 18px 34px;font-size:14px;line-height:1.9}",
+      ".gaiPanel h2{font-size:20px;margin:0 0 10px;color:#4a3d31}",
+      ".gaiPanel h3{font-size:15px;margin:18px 0 8px;color:#8a6d3b}",
+      ".gaiPanel input,.gaiPanel select{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:13px;font:inherit;font-size:16px;border:1px solid #d9b978;border-radius:14px;background:#fff;color:#40372f}",
+      ".gaiGold,.gaiLine{display:block;width:100%;margin:8px 0;padding:13px;font:inherit;font-weight:bold;font-size:14px;border-radius:30px;border:1px solid #d9b978;cursor:pointer}",
+      ".gaiGold{background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8}",
+      ".gaiLine{background:transparent;color:#4a3d31}",
+      ".gaiX{float:left;border:0;background:#eee7df;border-radius:50%;width:36px;height:36px;font-size:20px;color:#4a3d31}",
+      ".gaiItem{border:1px solid #eadbbd;border-radius:16px;padding:12px;margin:8px 0;background:#fff}",
+      ".gaiItem b{display:block;direction:ltr;text-align:right}",
+      ".gaiItem small{display:block;color:#7b6c5c}",
+      ".gaiItem .gaiLine,.gaiItem .gaiGold{padding:8px;font-size:12px}",
+      ".gaiDeal{display:block;font-size:11px;font-weight:bold;color:#a33d32}",
+      "del.gaiOld{color:#c0392b;text-decoration-color:#c0392b;margin-left:8px;opacity:.85}",
+      "body.dark-mode .gaiPanel,body.dark-mode .gaiItem{background:#24211f;color:#f2e9df}",
+      "body.dark-mode .gaiPanel h2,body.dark-mode .gaiLine{color:#f2e9df}"
+    ].join("");
+    document.head.appendChild(css);
+
+    function panel(title) {
+      var old = document.querySelector(".gaiBack");
+      if (old) old.remove();
+      var back = make("div", "gaiBack"), box = make("div", "gaiPanel");
+      function close() { back.remove(); }
+      box.appendChild(button("×", close, "gaiX"));
+      box.appendChild(make("h2", "", title));
+      back.appendChild(box);
+      back.onclick = function (e) { if (e.target === back) close(); };
+      document.body.appendChild(back);
+      return { box: box, close: close, add: function (n) { box.appendChild(n); return n; } };
+    }
+    function askAI(text) {
+      if (document.getElementById("glowAISend").disabled) return;
+      var win = document.getElementById("glowAIWindow");
+      if (win.style.display !== "block") toggleGlowAI();
+      document.getElementById("glowAIInput").value = text;
+      fromAnalyzer = true;
+      window.sendGlowAIMessage();
+    }
+
+    // ===== رابط رفيقتي: الخصم =====
+    var percent = 0;
+    try {
+      var ref = (new URLSearchParams(location.search).get("ref") || "").toLowerCase();
+      if (/^[a-f0-9]{8}$/.test(ref)) set("gaiRef", ref);
+    } catch (e) {}
+
+    var rpc = db.rpc.bind(db);
+    db.rpc = function (name, args) {
+      if (name !== "create_order_with_stock") return rpc(name, args);
+      var all = Object.assign({ p_ref_code: get("gaiRef", null) }, args);
+      return rpc("create_order_with_referral", all).then(function (res) {
+        if (!res.error) setTimeout(refreshOffer, 500);
+        return res;
+      });
+    };
+
+    async function offer(code, owner) {
+      if (!code) return 0;
+      try {
+        var r = await rpc("referral_offer", { p_code: code, p_is_owner: owner });
+        return r.error ? 0 : Number(r.data) || 0;
+      } catch (e) { return 0; }
+    }
+    async function refreshOffer() {
+      var mine = get("gaiMyRef", null), friend = get("gaiRef", null);
+      var p = await offer(mine, true);
+      // خصم الرفيقة بس للزبونة الجديدة
+      if (!p && friend && friend !== mine && !loadTrackingTokens().length) p = await offer(friend, false);
+      if (p !== percent) {
+        percent = p;
+        applyFilters();
+        if (typeof renderRecommendations === "function") renderRecommendations();
+        updateCartUI();
+      }
+      banner();
+      paint();
+    }
+
+    var bar = make("div", "gaiPre");
+    var grid = document.getElementById("productsGrid");
+    if (grid) grid.parentNode.insertBefore(bar, grid);
+    function banner() {
+      bar.style.display = percent ? "flex" : "none";
+      bar.textContent = "";
+      bar.appendChild(make("b", "", "خصم " + percent + "%"));
+      bar.appendChild(make("span", "", "إلك خصم على أول منتجين بسلتك، لطلب واحد."));
+    }
+
+    function less(n) { return n - Math.round(n * percent) / 100; }
+    function paint() {
+      if (!percent) return;
+      document.querySelectorAll(".price:not([data-gai]),.detail-price:not([data-gai]),.gaiBundlePrice:not([data-gai])").forEach(function (el) {
+        var now = parseFloat(el.textContent);
+        if (!(now > 0)) return;
+        el.setAttribute("data-gai", "1");
+        el.textContent = "";
+        el.appendChild(make("del", "gaiOld", formatPrice(now) + " $"));
+        el.appendChild(document.createTextNode(" " + formatPrice(less(now)) + " $"));
+        el.appendChild(make("small", "gaiDeal", "خصم " + percent + "% (لأول منتجين)"));
+      });
+    }
+    function cartPrices() {
+      var total = 0, off = 0, left = 2;
+      var rows = document.querySelectorAll("#cartItems .cart-item");
+      cart.forEach(function (item, i) {
+        var price = Number(item.price), qty = Number(item.quantity), n = percent ? Math.min(qty, left) : 0;
+        left -= n;
+        total += price * qty;
+        off += Math.round(price * n * percent) / 100;
+        var el = rows[i] && rows[i].querySelector(".item-price");
+        if (el && n && !el.querySelector("del")) {
+          el.textContent = "";
+          el.appendChild(make("del", "gaiOld", formatPrice(price) + " $"));
+          el.appendChild(document.createTextNode(" " + formatPrice(less(price)) + " $"));
+          el.appendChild(make("small", "gaiDeal", "خصم " + percent + "%" + (qty > n ? " على حبة وحدة" : "")));
+        }
+      });
+      return { total: total, off: off };
+    }
+    function cartTotal() {
+      var c = cartPrices(), el = document.getElementById("cartTotal");
+      if (!c.off) return;
+      el.textContent = "";
+      el.appendChild(make("del", "gaiOld", formatPrice(c.total) + " $"));
+      el.appendChild(document.createTextNode(" " + formatPrice(c.total - c.off) + " $"));
+    }
+    new MutationObserver(cartTotal).observe(document.getElementById("cartItems"), { childList: true });
+    var summary = document.getElementById("checkoutSummary");
+    var summaryWatch = new MutationObserver(function () {
+      var c = cartPrices();
+      if (!c.off || summary.querySelector(".gaiDeal")) return;
+      summary.appendChild(make("div", "gaiDeal", "بعد خصم " + percent + "%: " + formatPrice(c.total - c.off) + " $"));
+    });
+    if (summary) summaryWatch.observe(summary, { childList: true });
+    var waiting = false;
+    new MutationObserver(function () {
+      if (waiting || !percent) return;
+      waiting = true;
+      setTimeout(function () { waiting = false; paint(); }, 60);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    // ===== رابط رفيقتي: إنشاء ومشاركة =====
+    function showLink() {
+      var p = panel("رابط رفيقتي");
+      p.add(make("div", "", "ابعتي رابطك لـ 5 رفيقات. أول وحدة بتشتري منهن بتاخد 10% على أول منتجين، وإنتي كمان 10% بعد ما يوصلها طلبها. التانية بتاخد 5%."));
+      function ready(code) {
+        var link = SITE + "?ref=" + code;
+        var field = p.add(make("input"));
+        field.value = link;
+        field.readOnly = true;
+        field.style.direction = "ltr";
+        var share = p.add(button("شاركي الرابط", function () {
+          if (navigator.share) navigator.share({ title: "Glow Care", url: link }).catch(function () {});
+          else { field.select(); document.execCommand("copy"); share.textContent = "تم النسخ"; }
+        }));
+      }
+      if (get("gaiMyRef", null)) return ready(get("gaiMyRef", null));
+      var name = p.add(make("input")), phone = p.add(make("input")), msg = make("div", "gaiDeal");
+      name.placeholder = "اسمك";
+      phone.placeholder = "رقم موبايلك (نفسو اللي بتطلبي فيه)";
+      phone.type = "tel";
+      var go = p.add(button("اعملي رابطي", async function () {
+        go.disabled = true;
+        msg.textContent = "";
+        var r = await rpc("create_referral", { p_name: name.value, p_phone: phone.value });
+        go.disabled = false;
+        if (r.error || !r.data) { msg.textContent = "ما زبط. تأكدي من الاسم والرقم وجربي بعد شوي."; return; }
+        set("gaiMyRef", r.data);
+        name.remove(); phone.remove(); go.remove(); msg.remove();
+        ready(r.data);
+        refreshOffer();
+      }));
+      p.add(msg);
+    }
+
+    // ===== رف منتجاتي =====
+    var DAYS = ["الأحد", "الإثنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت"];
+    async function shelfProducts() {
+      var ids = {}, failed = false;
+      await Promise.all(loadTrackingTokens().slice(0, 15).map(async function (t) {
+        var r = await rpc("get_order_by_tracking_token", { p_tracking_token: t.token });
+        if (r.error) { failed = true; return; }
+        if (r.data && r.data.status === "delivered") (r.data.items || []).forEach(function (i) { ids[String(i.product_id)] = i.name; });
+      }));
+      var usage = {}, keys = Object.keys(ids);
+      if (keys.length) {
+        var u = await db.from("products").select("id,usage").in("id", keys);
+        if (u.error) failed = true;
+        else (u.data || []).forEach(function (x) { usage[String(x.id)] = x.usage; });
+      }
+      return { failed: failed, list: keys.map(function (id) {
+        return { id: id, name: ids[id], usage: usage[id] };
+      }) };
+    }
+    function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    function itemCard(x, slot) {
+      var u = x.usage, card = make("div", "gaiItem");
+      card.appendChild(make("b", "", x.name));
+      if (!slot) {
+        card.appendChild(make("small", "", "تعليمات هالمنتج لسا ما انضافت."));
+        return card;
+      }
+      card.appendChild(make("small", "", "من الساعة " + slot.from + " لـ " + slot.to));
+      if (u.how) card.appendChild(make("small", "", u.how));
+      var paused = get("gaiPaused", {});
+      if (paused[x.id]) {
+        card.appendChild(make("small", "gaiDeal", "موقّف. إذا الحرقة أو الاحمرار ما راحوا، راجعي طبيب جلدية."));
+        card.appendChild(button("رجّعيه", function () { delete paused[x.id]; set("gaiPaused", paused); showShelf(); }, "gaiLine"));
+        return card;
+      }
+      var key = today() + "|" + slot.key + "|" + x.id, done = get("gaiDone", {});
+      var did = button(done[key] ? "✅ عملتيها اليوم" : "عملتيها؟", function () {
+        done[key] = done[key] ? 0 : 1;
+        set("gaiDone", done);
+        did.textContent = done[key] ? "✅ عملتيها اليوم" : "عملتيها؟";
+      }, "gaiLine");
+      card.appendChild(did);
+      if (Number(u.remove) > 0) {
+        var timers = get("gaiTimers", {}), clock = button("", function () {
+          timers[x.id] = Date.now() + u.remove * 60000;
+          set("gaiTimers", timers);
+          tick();
+        });
+        var tick = function () {
+          var left = (timers[x.id] || 0) - Date.now();
+          if (!timers[x.id]) { clock.textContent = "حطّيتو؟ ابدئي العدّاد (" + u.remove + " دقيقة)"; return; }
+          if (left <= 0) { clock.textContent = "صار وقت تشيليه! اكبسي لعدّاد جديد"; return; }
+          clock.textContent = "باقي " + Math.floor(left / 60000) + ":" + ("0" + Math.floor(left / 1000) % 60).slice(-2);
+          setTimeout(function () { if (clock.isConnected) tick(); }, 1000);
+        };
+        tick();
+        card.appendChild(clock);
+      }
+      card.appendChild(button("حسّيت بحرقة", function () { paused[x.id] = 1; set("gaiPaused", paused); showShelf(); }, "gaiLine"));
+      return card;
+    }
+    async function showShelf() {
+      var p = panel("رف منتجاتي"), wait = p.add(make("div", "", "عم جيب منتجاتك..."));
+      var res = await shelfProducts();
+      wait.remove();
+      if (!res.list.length) {
+        p.add(make("div", "", res.failed ? "ما قدرنا نجيب طلباتك هلق، جربي بعد شوي." : "رفّك فاضي. بس يوصلك طلبك بتنضاف منتجاتك لحالها."));
+        return;
+      }
+      var day = new Date().getDay(), used = {};
+      [["am", "☀ الصبح"], ["pm", "🌙 المسا"]].forEach(function (s) {
+        var items = res.list.filter(function (x) {
+          var u = x.usage;
+          return u && u[s[0]] && (!u.days || !u.days.length || u.days.indexOf(day) > -1);
+        });
+        if (!items.length) return;
+        p.add(make("h3", "", s[1] + " (" + DAYS[day] + ")"));
+        items.forEach(function (x) {
+          used[x.id] = 1;
+          p.add(itemCard(x, { key: s[0], from: x.usage[s[0]][0], to: x.usage[s[0]][1] }));
+        });
+      });
+      var rest = res.list.filter(function (x) { return !used[x.id]; });
+      if (rest.length) {
+        p.add(make("h3", "", "باقي منتجاتك"));
+        rest.forEach(function (x) {
+          var u = x.usage;
+          if (!u) return p.add(itemCard(x, null));
+          var card = p.add(make("div", "gaiItem"));
+          card.appendChild(make("b", "", x.name));
+          card.appendChild(make("small", "", "مو دورو اليوم. أيامو: " + (u.days || []).map(function (d) { return DAYS[d]; }).join("، ")));
+        });
+      }
+      p.add(make("h3", "", "متابعة Glow AI"));
+      if (get("gaiConsent", null) === "yes") {
+        p.add(button("اسألي Glow AI عن رفّك", function () {
+          p.close();
+          askAI("هي المنتجات اللي عندي: " + res.list.map(function (x) { return x.name; }).join("، ") + ". كيف رتّبن صبح ومسا، وشو ما لازم أخلطو مع بعض؟");
+        }));
+        p.add(button("وقّفي المتابعة", function () { set("gaiConsent", "no"); showShelf(); }, "gaiLine"));
+      } else {
+        p.add(make("div", "", "بتسمحي للذكاء الاصطناعي يتابع معك منتجاتك ويساعدك بطريقة استعمالها؟ (بتنبعت أسماء منتجاتك للمساعد)"));
+        p.add(button("موافق", function () { set("gaiConsent", "yes"); showShelf(); }));
+        p.add(button("لا أوافق", function () { set("gaiConsent", "no"); p.close(); }, "gaiLine"));
+      }
+    }
+
+    // ===== جهّزيني لمناسبة =====
+    function showEvent() {
+      var p = panel("جهّزيني لمناسبة");
+      p.add(make("div", "", "حددي المناسبة وتاريخها، وGlow AI بيعملك خطة عناية لوقتها."));
+      var kind = p.add(make("select"));
+      ["عرسي", "خطبة", "عرس حدا من قرايبي", "حفلة تخرج", "مناسبة تانية"].forEach(function (k) { kind.appendChild(make("option", "", k)); });
+      var skin = p.add(make("select"));
+      ["دهنية", "جافة", "مختلطة", "حساسة", "عادية", "ما بعرف"].forEach(function (k) { var o = make("option", "", "بشرتي " + k); o.value = k; skin.appendChild(o); });
+      var date = p.add(make("input"));
+      date.type = "date";
+      var msg = make("div", "gaiDeal");
+      p.add(button("اعملي خطتي", function () {
+        var days = Math.ceil((new Date(date.value + "T00:00:00") - new Date()) / 86400000);
+        if (!date.value || days < 1) { msg.textContent = "اختاري تاريخ جاية."; return; }
+        p.close();
+        askAI("عندي " + kind.value + " بعد " + days + " يوم، وبشرتي " + skin.value + ". اعمليلي خطة عناية لوقتها من منتجات المتجر، مقسّمة حسب الوقت الباقي، بدون ما تجرّبي شي قوي أو جديد بآخر أسبوعين.");
+      }));
+      p.add(msg);
+    }
+
+    var hub = make("div", "gaiHub");
+    [["🧴", "رف منتجاتي", showShelf], ["🎁", "رابط رفيقتي", showLink], ["💍", "جهّزيني لمناسبة", showEvent]].forEach(function (x) {
+      var b = button("", x[2], " ");
+      b.appendChild(make("span", "", x[0]));
+      b.appendChild(document.createTextNode(x[1]));
+      hub.appendChild(b);
+    });
+    var before = document.getElementById("bundles") || (grid && grid.closest("section"));
+    if (before) before.parentNode.insertBefore(hub, before);
+
+    refreshOffer();
+    window.addEventListener("pageshow", refreshOffer);
   })();
 })();
