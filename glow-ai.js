@@ -670,4 +670,170 @@
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   })();
+  // ---------- شاشة الترحيب (مرة وحدة بكل زيارة) ----------
+  (function () {
+    try {
+      if (sessionStorage.getItem("gaiSplash")) return;
+      sessionStorage.setItem("gaiSplash", "1");
+    } catch (e) {}
+    var css = document.createElement("style");
+    css.textContent = [
+      ".gaiSplash{position:fixed;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#4a3d31,#241e19);color:#f6e7c8;transition:opacity .5s;font-family:Almarai,sans-serif}",
+      ".gaiSplash b{font-size:38px;letter-spacing:2px;direction:ltr;animation:gaiRise .9s ease both}",
+      ".gaiSplash i{display:block;height:1px;width:170px;background:linear-gradient(90deg,transparent,#d9b978,transparent);animation:gaiLine 1.1s .25s ease both}",
+      ".gaiSplash small{font-size:13px;color:#d9b978;animation:gaiRise .9s .35s ease both}",
+      "@keyframes gaiRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
+      "@keyframes gaiLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
+      "@media (prefers-reduced-motion:reduce){.gaiSplash *{animation:none!important}}"
+    ].join("");
+    document.head.appendChild(css);
+    var s = document.createElement("div");
+    s.className = "gaiSplash";
+    s.innerHTML = "<b>Glow Care</b><i></i><small>جمالك بيبلش من العناية</small>";
+    function close() {
+      s.style.opacity = "0";
+      s.style.pointerEvents = "none";
+      setTimeout(function () { s.remove(); }, 550);
+    }
+    s.onclick = close;
+    document.body.appendChild(s);
+    setTimeout(close, 1600);
+  })();
+
+  // ---------- "حسب الطلب" وصفحة المنتج ----------
+  (function () {
+    // اكتب هون مدة التوصيل بين علامتي التنصيص، مثال: "3 لـ 5 أيام"
+    var DELIVERY = "";
+    var TAG = "(حسب الطلب)";
+    function isPre(p) { return !!p && String(p.description || "").indexOf(TAG) > -1; }
+    var NOTE = "هالمنتج بينطلب خصيصاً إلك. " +
+      (DELIVERY ? "مدة التوصيل: " + DELIVERY + "." : "ومنأكدلك موعد التوصيل على واتساب.");
+
+    var css = document.createElement("style");
+    css.textContent = [
+      "body:has(#productModal.open) #glowAIButton,body:has(#cartOverlay.open) #glowAIButton{display:none!important}",
+      ".gaiPre{display:flex;align-items:center;gap:10px;direction:rtl;text-align:right;margin:12px 0;padding:12px 14px;border:1px solid #d9b978;border-radius:16px;background:#fbf5e9;color:#5a4a38;font-size:13px;line-height:1.8}",
+      ".gaiPre b{flex:none;padding:3px 12px;border-radius:30px;background:#4a3d31;color:#f6e7c8;font-size:12px}",
+      "body.dark-mode .gaiPre{background:#302b27;color:#f2e9df}",
+      "#productDetails .product-detail-image{min-height:360px;background:radial-gradient(circle,#fff,#f4ecdf);border:1px solid #eadbbd}",
+      "#productDetails .product-detail-image img{height:360px;padding:8px}",
+      "@media(max-width:599px){#productDetails .product-detail-image{min-height:300px}#productDetails .product-detail-image img{height:300px}}",
+      "body.dark-mode #productDetails .product-detail-image{background:#302b27}",
+      ".gaiHow{display:block;width:100%;margin:12px 0 0;padding:14px;font:inherit;font-weight:bold;font-size:14px;border-radius:30px;border:1px solid #d9b978;background:linear-gradient(135deg,#3f352c,#6b5844);color:#f6e7c8;cursor:pointer}",
+      ".gaiMore{grid-column:1/-1;border-top:1px solid #eadbbd;padding-top:6px}",
+      ".gaiMore h3{font-size:16px;margin:10px 0}",
+      ".gaiMoreRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
+      ".gaiMoreRow button{font:inherit;color:inherit;background:none;border:1px solid #eadbbd;border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}",
+      ".gaiMoreRow img{width:100%;height:78px;object-fit:contain}",
+      ".gaiMoreRow span{font-size:11px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;direction:ltr}"
+    ].join("");
+    document.head.appendChild(css);
+
+    function make(tag, cls, text) {
+      var d = document.createElement(tag);
+      if (cls) d.className = cls;
+      if (text) d.textContent = text;
+      return d;
+    }
+    function notice() {
+      var d = make("div", "gaiPre");
+      d.appendChild(make("b", "", "حسب الطلب"));
+      d.appendChild(make("span", "", NOTE));
+      return d;
+    }
+
+    // بالسلة: الشريط بيطلع بس إذا فيها منتج حسب الطلب
+    var total = document.querySelector(".cart-drawer .cart-total");
+    var items = document.getElementById("cartItems");
+    if (total && items) {
+      var inCart = notice();
+      total.parentNode.insertBefore(inCart, total);
+      var check = function () {
+        var names = cart.filter(function (c) {
+          return isPre(allProducts.find(function (x) { return String(x.id) === String(c.id); }));
+        }).map(function (c) { return c.name; });
+        inCart.style.display = names.length ? "flex" : "none";
+        inCart.lastChild.textContent = "حسب الطلب بسلتك: " + names.join("، ") + ". " +
+          (DELIVERY ? "مدة التوصيل: " + DELIVERY + "." : "منأكدلك موعد التوصيل على واتساب.");
+      };
+      new MutationObserver(check).observe(items, { childList: true });
+      var open = window.openCart;
+      window.openCart = function () { open.apply(this, arguments); check(); };
+      document.querySelectorAll('[onclick="openCart()"]').forEach(function (b) { b.addEventListener("click", check); });
+      check();
+    }
+
+    // منتجات أساسية ولطيفة بتناسب أي روتين
+    function kind(p) {
+      var n = String(p.name || "").toLowerCase();
+      if (p.category === "باقات") return "";
+      if (/spf|sunscreen|واقي/.test(n)) return "sun";
+      if (/eye|عين|retin|somon|salicylic|glycolic|aha|azelaic|mask|booster|kojic|active|moussant|sebiaclear/.test(n)) return "";
+      if (/cleanser|cleansing|ampoule foam|غسول/.test(n)) return "wash";
+      if (/moisturi|cream|lotion|mineral 89|minéral 89|hyalu|ceramide|cicaplast|topialyse|مرطب/.test(n)) return "cream";
+      return "";
+    }
+    function askAbout(p) {
+      if (document.getElementById("glowAISend").disabled) return;
+      closeProductDetails();
+      var win = document.getElementById("glowAIWindow");
+      if (win.style.display !== "block") toggleGlowAI();
+      document.getElementById("glowAIInput").value =
+        "كيف بستعمل " + p.name + "؟ وإيمتى، ولأي بشرة بيناسب؟";
+      fromAnalyzer = true;
+      window.sendGlowAIMessage();
+    }
+    var details = document.getElementById("productDetails");
+    if (!details) return;
+    new MutationObserver(function () {
+      var info = details.querySelector(".product-detail-info");
+      var buy = details.querySelector(".detail-actions .checkout-btn");
+      if (!info || !buy || info.querySelector(".gaiHow")) return;
+      var id = (String(buy.getAttribute("onclick")).match(/addToCart\('(.*)'\)/) || [])[1];
+      var p = allProducts.find(function (x) { return String(x.id) === id; });
+      if (!p) return;
+      var how = make("button", "gaiHow", "كيف بستعمله؟ اسأل Glow AI");
+      how.type = "button";
+      how.onclick = function () { askAbout(p); };
+      var actions = info.querySelector(".detail-actions");
+      info.insertBefore(how, actions);
+      if (isPre(p)) {
+        info.insertBefore(notice(), how);
+        var text = info.querySelector("p");
+        if (text) text.textContent = text.textContent.replace(TAG, "").trim();
+      }
+
+      var seen = {}, picks = [];
+      seen[kind(p)] = true;
+      allProducts.forEach(function (x) {
+        var k = kind(x);
+        if (!k || seen[k] || String(x.id) === id || !(Number(x.stock) > 0)) return;
+        seen[k] = true;
+        picks.push(x);
+      });
+      if (!picks.length) return;
+      var more = make("div", "gaiMore");
+      more.appendChild(make("h3", "", "بتكمّل الروتين"));
+      var row = make("div", "gaiMoreRow");
+      picks.slice(0, 3).forEach(function (x) {
+        var b = make("button");
+        b.type = "button";
+        if (x.image_url) {
+          var img = make("img");
+          img.src = x.image_url;
+          img.alt = "";
+          img.onerror = function () { this.remove(); };
+          b.appendChild(img);
+        }
+        b.appendChild(make("span", "", x.name));
+        b.onclick = function () {
+          openProductDetails(x.id);
+          document.querySelector("#productModal .extra-content").scrollTop = 0;
+        };
+        row.appendChild(b);
+      });
+      more.appendChild(row);
+      details.querySelector(".product-detail-layout").appendChild(more);
+    }).observe(details, { childList: true });
+  })();
 })();
