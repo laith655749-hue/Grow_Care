@@ -670,12 +670,8 @@
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   })();
-  // ---------- شاشة الترحيب (مرة وحدة بكل زيارة) ----------
+  // ---------- شاشة الترحيب (كل ما تنفتح الصفحة) ----------
   (function () {
-    try {
-      if (sessionStorage.getItem("gaiSplash")) return;
-      sessionStorage.setItem("gaiSplash", "1");
-    } catch (e) {}
     var css = document.createElement("style");
     css.textContent = [
       ".gaiSplash{position:fixed;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#4a3d31,#241e19);color:#f6e7c8;transition:opacity .5s;font-family:Almarai,sans-serif}",
