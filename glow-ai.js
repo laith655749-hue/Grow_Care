@@ -852,9 +852,13 @@
 
     var css = document.createElement("style");
     css.textContent = [
-      ".gaiHub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:700px;margin:20px auto;padding:0 14px;direction:rtl}",
-      ".gaiHub button{font:inherit;font-size:13px;font-weight:bold;line-height:1.8;padding:16px 6px;border-radius:18px;border:1px solid #d9b978;background:#fbf5e9;color:#4a3d31;cursor:pointer}",
-      ".gaiHub span{display:block;font-size:24px}",
+      ".gaiHub{display:flex;justify-content:center;gap:8px;direction:rtl;max-width:520px;margin:0 auto;padding:14px 10px 10px}",
+      ".gaiHub button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:11.5px;font-weight:bold;color:#4a3d31;background:none;border:0;padding:0;cursor:pointer}",
+      ".gaiHub i{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;color:#8a6d3b;background:linear-gradient(145deg,#fffdf8,#f3e6cc);border:1px solid #d9b978;box-shadow:0 0 0 3px #fffdf8,0 0 0 4px #eadbbd,0 6px 14px #8a6d3b26;transition:transform .2s}",
+      ".gaiHub svg{width:30px;height:30px}",
+      ".gaiHub button:active i{transform:scale(.92)}",
+      "body.dark-mode .gaiHub button{color:#f2e9df}",
+      "body.dark-mode .gaiHub i{background:#302b27;color:#d9b978;box-shadow:none}",
       ".gaiBack{position:fixed;inset:0;z-index:99000;background:#0009;display:flex;align-items:flex-end;justify-content:center}",
       ".gaiPanel{direction:rtl;text-align:right;width:min(520px,100%);max-height:88vh;overflow:auto;background:#fffdf9;color:#40372f;border-radius:24px 24px 0 0;padding:20px 18px 34px;font-size:14px;line-height:1.9}",
       ".gaiPanel h2{font-size:20px;margin:0 0 10px;color:#4a3d31}",
@@ -1000,7 +1004,7 @@
 
     // ===== رابط رفيقتي: إنشاء ومشاركة =====
     function showLink() {
-      var p = panel("رابط رفيقتي");
+      var p = panel("فرصة الحسم");
       p.add(make("div", "", "ابعتي رابطك لـ 5 رفيقات. أول وحدة بتشتري منهن بتاخد 10% على أول منتجين، وإنتي كمان 10% بعد ما يوصلها طلبها. التانية بتاخد 5%."));
       function ready(code) {
         var link = SITE + "?ref=" + code;
@@ -1141,7 +1145,7 @@
 
     // ===== جهّزيني لمناسبة =====
     function showEvent() {
-      var p = panel("جهّزيني لمناسبة");
+      var p = panel("التجهيز للمناسبات");
       p.add(make("div", "", "حددي المناسبة وتاريخها، وGlow AI بيعملك خطة عناية لوقتها."));
       var kind = p.add(make("select"));
       ["عرسي", "خطبة", "عرس حدا من قرايبي", "حفلة تخرج", "مناسبة تانية"].forEach(function (k) { kind.appendChild(make("option", "", k)); });
@@ -1154,20 +1158,30 @@
         var days = Math.ceil((new Date(date.value + "T00:00:00") - new Date()) / 86400000);
         if (!date.value || days < 1) { msg.textContent = "اختاري تاريخ جاية."; return; }
         p.close();
-        askAI("عندي " + kind.value + " بعد " + days + " يوم، وبشرتي " + skin.value + ". اعمليلي خطة عناية لوقتها من منتجات المتجر، مقسّمة حسب الوقت الباقي، بدون ما تجرّبي شي قوي أو جديد بآخر أسبوعين.");
+        askAI("عندي " + kind.value + " بعد " + days + " يوم، وبشرتي " + skin.value + ". اعمليلي خطة عناية لوقتها من منتجات المتجر، مقسّمة يوم بيوم أو أسبوع بأسبوع حسب الوقت الباقي. " +
+          (days <= 14
+            ? "الوقت قصير: خليني على روتيني المعتاد، واقترحي أقل عدد منتجات لطيفة (ترطيب وواقي) بلا مقشرات ولا ريتينول. أي منتج جديد، حتى الماسك، لازم أجربه على منطقة صغيرة قبل، وإذا ما في وقت بلاه."
+            : "بلا أي شي قوي أو جديد بآخر أسبوعين."));
       }));
       p.add(msg);
     }
 
-    var hub = make("div", "gaiHub");
-    [["🧴", "رف منتجاتي", showShelf], ["🎁", "رابط رفيقتي", showLink], ["💍", "جهّزيني لمناسبة", showEvent]].forEach(function (x) {
+    var ICONS = {
+      shelf: '<path d="M4 33h32" /><path d="M9 33V19q0-3 3-3h2q3 0 3 3v14M11 16v-4h4v4"/><path d="M22 33V12h7v21M22 17h7"/><path d="M32 33v-8h4v8" />',
+      deal: '<path d="M7 19L21 6h12v12L19 31q-2 2-4 0l-8-8q-2-2 0-4z"/><circle cx="28" cy="11" r="2"/><path d="M14 24l10-10M15 17h.1M23 22h.1"/>',
+      event: '<rect x="6" y="9" width="28" height="26" rx="5"/><path d="M6 17h28M13 5v8M27 5v8"/><path d="M20 31c-9-5-5-12 0-7 5-5 9 2 0 7z"/>'
+    };
+    var hub = make("nav", "gaiHub");
+    [["shelf", "رف منتجاتي", showShelf], ["deal", "فرصة الحسم", showLink], ["event", "التجهيز للمناسبات", showEvent]].forEach(function (x) {
       var b = button("", x[2], " ");
-      b.appendChild(make("span", "", x[0]));
-      b.appendChild(document.createTextNode(x[1]));
+      var icon = make("i");
+      icon.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[x[0]] + "</svg>";
+      b.appendChild(icon);
+      b.appendChild(make("span", "", x[1]));
       hub.appendChild(b);
     });
-    var before = document.getElementById("bundles") || (grid && grid.closest("section"));
-    if (before) before.parentNode.insertBefore(hub, before);
+    var header = document.querySelector("header");
+    if (header) header.parentNode.insertBefore(hub, header.nextSibling);
 
     refreshOffer();
     window.addEventListener("pageshow", refreshOffer);
